@@ -94,7 +94,7 @@ extension AppDelegate {
                 lemonadePhase = .standReply
                 lemonadeTicks = 0
                 duckView.speechText = nil
-                lemonadeView?.speechText = "No, we just sell lemonade. It's cold and it's fresh and it's all home-made. Can I get you a glass?"
+                lemonadeView?.speechText = "No, we just sell lemonade. Can I get you a glass?"
                 lemonadeView?.needsDisplay = true
             }
 
