@@ -5,13 +5,13 @@
 Run a Swift parse/type-check before committing. This catches crashes and type errors without needing a GUI:
 
 ```bash
-swiftc -parse duck.swift
+swiftc -parse *.swift
 ```
 
 If `swiftc` is available with SDK support, also run a full type-check:
 
 ```bash
-swiftc -typecheck duck.swift -framework Cocoa -target arm64-apple-macosx13.0
+swiftc -typecheck *.swift -framework Cocoa -target arm64-apple-macosx13.0
 ```
 
 **Do not push or open a PR if either command reports errors or warnings about force-unwrapped optionals.**
@@ -51,4 +51,4 @@ if colour == (duckView?.duckColour ?? .yellow) { ... }
 
 - No comments unless the reason is non-obvious
 - Follow the naming conventions already in the file
-- Do not add new files — all code goes in `duck.swift`
+- New features go in a new `AppDelegate+FeatureName.swift` extension file, with the enum in `Enums.swift`
