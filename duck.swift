@@ -1712,7 +1712,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         for colour in DuckColour.allCases {
             let item = NSMenuItem(title: colour.title, action: #selector(selectDuckColour(_:)), keyEquivalent: "")
             item.representedObject = colour
-            if colour == duckView.duckColour { item.state = .on }
+            if colour == (duckView?.duckColour ?? .yellow) { item.state = .on }
             colourMenu.addItem(item)
         }
         let colourItem = NSMenuItem(title: "Duck Colour", action: nil, keyEquivalent: "")
