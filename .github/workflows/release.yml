@@ -1,0 +1,55 @@
+name: Build and Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build arm64 (Apple Silicon)
+        run: |
+          SDK=$(xcrun --sdk macosx --show-sdk-path)
+          swiftc duck.swift -framework Cocoa \
+            -target arm64-apple-macosx13.0 -sdk "$SDK" \
+            -o DesktopDuck-arm64
+          mkdir -p DesktopDuck-arm64.app/Contents/MacOS
+          cp DesktopDuck-arm64 DesktopDuck-arm64.app/Contents/MacOS/DesktopDuck
+          cp Info.plist DesktopDuck-arm64.app/Contents/
+          zip -r DesktopDuck-arm64.zip DesktopDuck-arm64.app
+
+      - name: Build x86_64 (Intel)
+        run: |
+          SDK=$(xcrun --sdk macosx --show-sdk-path)
+          swiftc duck.swift -framework Cocoa \
+            -target x86_64-apple-macosx13.0 -sdk "$SDK" \
+            -o DesktopDuck-x86_64
+          mkdir -p DesktopDuck-intel.app/Contents/MacOS
+          cp DesktopDuck-x86_64 DesktopDuck-intel.app/Contents/MacOS/DesktopDuck
+          cp Info.plist DesktopDuck-intel.app/Contents/
+          zip -r DesktopDuck-intel.zip DesktopDuck-intel.app
+
+      - name: Create release
+        run: |
+          gh release create "build-${{ github.run_number }}" \
+            DesktopDuck-arm64.zip \
+            DesktopDuck-intel.zip \
+            --title "Build ${{ github.run_number }} ($(date -u +'%Y-%m-%d'))" \
+            --notes "Built from commit ${{ github.sha }}
+
+## Downloads
+- **DesktopDuck-arm64.zip** — Apple Silicon (M1/M2/M3/M4)
+- **DesktopDuck-intel.zip** — Intel Mac
+
+## What's new
+${{ github.event.head_commit.message }}"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
