@@ -3,6 +3,9 @@ name: CI
 on:
   pull_request:
     branches: [main]
+    paths:
+      - '**.swift'
+      - 'Info.plist'
 
 jobs:
   build:

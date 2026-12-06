@@ -3,6 +3,9 @@ name: Build and Release
 on:
   push:
     branches: [main]
+    paths:
+      - '**.swift'
+      - 'Info.plist'
 
 permissions:
   contents: write
