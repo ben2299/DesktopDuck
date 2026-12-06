@@ -26,6 +26,18 @@ jobs:
           cp Info.plist DesktopDuck-arm64.app/Contents/
           zip -r DesktopDuck-arm64.zip DesktopDuck-arm64.app
 
+      - name: Smoke test (arm64 boot)
+        run: |
+          open DesktopDuck-arm64.app
+          sleep 5
+          if pgrep -x DesktopDuck > /dev/null; then
+            echo "Boot smoke test passed — app still running after 5s"
+            pkill -x DesktopDuck
+          else
+            echo "App crashed on boot"
+            exit 1
+          fi
+
       - name: Build x86_64 (Intel)
         run: |
           SDK=$(xcrun --sdk macosx --show-sdk-path)
