@@ -1,0 +1,39 @@
+name: Cleanup Stale Branches
+
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Delete branches not updated in 3 days
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          CUTOFF=$(date -u -d '3 days ago' +'%Y-%m-%dT%H:%M:%SZ')
+          REPO="${{ github.repository }}"
+          echo "Deleting branches with no commits since $CUTOFF"
+
+          gh api "repos/$REPO/branches?per_page=100" --paginate \
+            --jq '.[] | .name + " " + .commit.sha' | \
+          while read -r branch sha; do
+            [ "$branch" = "main" ] && continue
+
+            LAST=$(gh api "repos/$REPO/commits/$sha" \
+              --jq '.commit.committer.date' 2>/dev/null) || continue
+
+            if [[ "$LAST" < "$CUTOFF" ]]; then
+              echo "Deleting $branch (last commit: $LAST)"
+              gh api -X DELETE "repos/$REPO/git/refs/heads/$branch" \
+                && echo "  → deleted" || echo "  → skipped (protected or already gone)"
+            else
+              echo "Keeping $branch (last commit: $LAST)"
+            fi
+          done
