@@ -17,9 +17,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          CUTOFF=$(date -u -d '3 days ago' +'%Y-%m-%dT%H:%M:%SZ')
+          CUTOFF=$(date -u -d '7 days ago' +'%Y-%m-%dT%H:%M:%SZ')
           REPO="${{ github.repository }}"
-          echo "Deleting branches with no commits since $CUTOFF"
+          echo "Deleting branches with no commits in the last 7 days (since $CUTOFF)"
 
           gh api "repos/$REPO/branches?per_page=100" --paginate \
             --jq '.[] | .name + " " + .commit.sha' | \
