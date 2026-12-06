@@ -33,3 +33,10 @@ jobs:
             echo "App crashed on boot"
             exit 1
           fi
+
+      - name: Build x86_64 (Intel)
+        run: |
+          SDK=$(xcrun --sdk macosx --show-sdk-path)
+          swiftc main.swift Enums.swift AppDelegate.swift Views/*.swift Sketches/*.swift -framework Cocoa \
+            -target x86_64-apple-macosx13.0 -sdk "$SDK" \
+            -o DesktopDuck-x86_64
