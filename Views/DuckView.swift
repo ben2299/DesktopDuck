@@ -53,6 +53,13 @@ class DuckView: NSView {
     var leafRustleTick = 0
     var leafParticles: [LeafParticle] = []
 
+    // Snow duck sketch visual state
+    var showHut: Bool = false
+    var hutSlideX: CGFloat = 150
+    var snowPileHeight: CGFloat = 0
+    var showSnowmanFeatures: Bool = false
+    var snowDuckParticles: [SnowDuckParticle] = []
+
     // Paper ball visual state
     var paperBall: PaperBallState? = nil
 
@@ -194,6 +201,10 @@ class DuckView: NSView {
             drawBackLeaves(centerX: maleOffsetX + 50, baseY: 16)
         }
 
+        if showHut {
+            drawSnowHut(slideX: hutSlideX)
+        }
+
         NSGraphicsContext.saveGraphicsState()
         let limpBobY: CGFloat = isLimping ? abs(sin(limpPhase)) * 3.0 : 0
         if duckLiftY != 0 || duckSpinAngle != 0 || limpBobY != 0 {
@@ -226,7 +237,14 @@ class DuckView: NSView {
         if isCrying {
             drawTears(offsetX: maleOffsetX, facingRight: facingRight, phase: tearPhase)
         }
+        if showSnowmanFeatures {
+            drawSnowmanFeatures(offsetX: maleOffsetX, facingRight: facingRight)
+        }
         NSGraphicsContext.restoreGraphicsState()
+
+        if snowPileHeight > 0 {
+            drawSnowPile(centerX: maleOffsetX + 50, height: snowPileHeight)
+        }
 
         if showLeafPile {
             drawFrontLeaves(centerX: maleOffsetX + 50, baseY: 14)
@@ -277,6 +295,11 @@ class DuckView: NSView {
 
         if let ball = paperBall {
             drawPaperBall(at: ball.position, rotation: ball.rotation)
+        }
+
+        for p in snowDuckParticles {
+            NSColor(calibratedWhite: 0.97, alpha: 0.92).setFill()
+            NSBezierPath(ovalIn: NSRect(x: p.x - p.size / 2, y: p.y - p.size / 2, width: p.size, height: p.size)).fill()
         }
     }
 
@@ -702,6 +725,112 @@ class DuckView: NSView {
         )
         path.close()
         path.fill()
+    }
+
+    private func drawSnowHut(slideX: CGFloat) {
+        let bx: CGFloat = 190 + slideX
+
+        let roof = NSBezierPath()
+        roof.move(to: NSPoint(x: bx - 15, y: 85))
+        roof.line(to: NSPoint(x: bx + 145, y: 85))
+        roof.line(to: NSPoint(x: bx + 65, y: 135))
+        roof.close()
+        NSColor(calibratedRed: 0.58, green: 0.21, blue: 0.13, alpha: 1.0).setFill()
+        roof.fill()
+
+        let snowRoof = NSBezierPath()
+        snowRoof.move(to: NSPoint(x: bx - 15, y: 86))
+        snowRoof.line(to: NSPoint(x: bx + 65, y: 128))
+        snowRoof.curve(
+            to: NSPoint(x: bx - 15, y: 93),
+            controlPoint1: NSPoint(x: bx + 38, y: 108),
+            controlPoint2: NSPoint(x: bx + 8, y: 100)
+        )
+        snowRoof.close()
+        NSColor(calibratedWhite: 0.97, alpha: 1.0).setFill()
+        snowRoof.fill()
+
+        for i in 0..<4 {
+            let dx = CGFloat(i) * 11
+            let drip = NSBezierPath(ovalIn: NSRect(x: bx - 12 + dx, y: 82, width: 8, height: 6))
+            drip.fill()
+        }
+
+        NSColor(calibratedRed: 0.76, green: 0.60, blue: 0.42, alpha: 1.0).setFill()
+        NSBezierPath(rect: NSRect(x: bx, y: 0, width: 130, height: 85)).fill()
+
+        NSColor(calibratedRed: 0.55, green: 0.38, blue: 0.22, alpha: 0.5).setStroke()
+        for i in 0..<5 {
+            let ly = CGFloat(i) * 17 + 9
+            let log = NSBezierPath()
+            log.lineWidth = 1.5
+            log.move(to: NSPoint(x: bx, y: ly))
+            log.line(to: NSPoint(x: bx + 130, y: ly))
+            log.stroke()
+        }
+
+        NSColor(calibratedRed: 0.72, green: 0.86, blue: 0.96, alpha: 1.0).setFill()
+        NSBezierPath(roundedRect: NSRect(x: bx + 10, y: 46, width: 24, height: 22), xRadius: 2, yRadius: 2).fill()
+        NSColor(calibratedRed: 0.52, green: 0.36, blue: 0.20, alpha: 0.9).setStroke()
+        let winBorder = NSBezierPath(roundedRect: NSRect(x: bx + 10, y: 46, width: 24, height: 22), xRadius: 2, yRadius: 2)
+        winBorder.lineWidth = 1.5
+        winBorder.stroke()
+        let winV = NSBezierPath()
+        winV.lineWidth = 1.5
+        winV.move(to: NSPoint(x: bx + 22, y: 46))
+        winV.line(to: NSPoint(x: bx + 22, y: 68))
+        winV.stroke()
+        let winH = NSBezierPath()
+        winH.lineWidth = 1.5
+        winH.move(to: NSPoint(x: bx + 10, y: 57))
+        winH.line(to: NSPoint(x: bx + 34, y: 57))
+        winH.stroke()
+    }
+
+    private func drawSnowPile(centerX: CGFloat, height: CGFloat) {
+        let halfWidth: CGFloat = min(62, 28 + height * 0.55)
+        let mound = NSBezierPath()
+        mound.move(to: NSPoint(x: centerX - halfWidth, y: 0))
+        mound.curve(
+            to: NSPoint(x: centerX + halfWidth, y: 0),
+            controlPoint1: NSPoint(x: centerX - halfWidth * 0.35, y: height),
+            controlPoint2: NSPoint(x: centerX + halfWidth * 0.35, y: height)
+        )
+        mound.close()
+        NSColor(calibratedWhite: 0.97, alpha: 1.0).setFill()
+        mound.fill()
+        NSColor(calibratedRed: 0.76, green: 0.88, blue: 0.98, alpha: 0.55).setStroke()
+        mound.lineWidth = 1.5
+        mound.stroke()
+    }
+
+    private func drawSnowmanFeatures(offsetX: CGFloat, facingRight: Bool) {
+        let headX: CGFloat = offsetX + (facingRight ? 60 : 20)
+        let dir: CGFloat = facingRight ? 1 : -1
+
+        NSColor(calibratedWhite: 0.97, alpha: 0.86).setFill()
+        NSBezierPath(ovalIn: NSRect(x: headX, y: 45, width: 30, height: 30)).fill()
+
+        NSColor(calibratedWhite: 0.08, alpha: 1.0).setFill()
+        let eyeX: CGFloat = facingRight ? headX + 17 : headX + 9
+        NSBezierPath(ovalIn: NSRect(x: eyeX, y: 65, width: 5, height: 5)).fill()
+
+        NSColor(calibratedRed: 1.0, green: 0.45, blue: 0.05, alpha: 1.0).setFill()
+        let noseX: CGFloat = facingRight ? headX + 24 : headX + 6
+        let carrot = NSBezierPath()
+        carrot.move(to: NSPoint(x: noseX, y: 58))
+        carrot.line(to: NSPoint(x: noseX + (11 * dir), y: 60))
+        carrot.line(to: NSPoint(x: noseX, y: 62))
+        carrot.close()
+        carrot.fill()
+
+        NSColor(calibratedWhite: 0.08, alpha: 1.0).setFill()
+        let smileBaseX: CGFloat = facingRight ? headX + 10 : headX + 20
+        for i in 0..<3 {
+            let sx = smileBaseX + CGFloat(i) * 5 * dir
+            let sy: CGFloat = 50 - abs(CGFloat(i) - 1) * 2
+            NSBezierPath(ovalIn: NSRect(x: sx, y: sy, width: 3.5, height: 3.5)).fill()
+        }
     }
 
     private func drawHat(_ hat: Hat, headCenterX: CGFloat, headTopY: CGFloat, dir: CGFloat) {

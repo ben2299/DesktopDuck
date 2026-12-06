@@ -11,6 +11,7 @@ extension AppDelegate {
               lemonadePhase == .none,
               shieldPhase == .none,
               ufoPhase == .none,
+              snowDuckPhase == .none,
               !duckView.isDragging else { return }
 
         trailPhase = .walkingTrail
