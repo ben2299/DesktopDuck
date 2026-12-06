@@ -87,6 +87,11 @@ extension AppDelegate {
             return
         }
 
+        if snowDuckPhase != .none {
+            updateSnowDuckSketch()
+            return
+        }
+
         checkIdleAndLobPaperBallIfNeeded()
         if duckView.paperBall != nil {
             duckView.needsDisplay = true
