@@ -57,6 +57,7 @@ jobs:
             DesktopDuck-arm64.zip \
             DesktopDuck-intel.zip \
             --title "Build ${{ github.run_number }} ($(date -u +'%Y-%m-%d'))" \
-            --notes-file release-notes.md
+            --notes-file release-notes.md \
+            --latest
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
