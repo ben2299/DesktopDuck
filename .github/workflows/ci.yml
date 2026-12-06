@@ -11,8 +11,22 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check for Swift/plist changes
+        id: changes
+        run: |
+          if git diff --name-only "${{ github.event.pull_request.base.sha }}" HEAD \
+            | grep -qE '\.swift$|^Info\.plist$'; then
+            echo "changed=true" >> $GITHUB_OUTPUT
+          else
+            echo "changed=false" >> $GITHUB_OUTPUT
+            echo "No Swift or plist files changed — skipping build"
+          fi
 
       - name: Build arm64
+        if: steps.changes.outputs.changed == 'true'
         run: |
           SDK=$(xcrun --sdk macosx --show-sdk-path)
           swiftc main.swift Enums.swift AppDelegate.swift Views/*.swift Sketches/*.swift -framework Cocoa \
@@ -23,6 +37,7 @@ jobs:
           cp Info.plist DesktopDuck-arm64.app/Contents/
 
       - name: Smoke test (boot check)
+        if: steps.changes.outputs.changed == 'true'
         run: |
           open DesktopDuck-arm64.app
           sleep 5
@@ -35,6 +50,7 @@ jobs:
           fi
 
       - name: Build x86_64 (Intel)
+        if: steps.changes.outputs.changed == 'true'
         run: |
           SDK=$(xcrun --sdk macosx --show-sdk-path)
           swiftc main.swift Enums.swift AppDelegate.swift Views/*.swift Sketches/*.swift -framework Cocoa \
