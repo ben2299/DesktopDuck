@@ -5,13 +5,13 @@
 Run a Swift parse/type-check before committing. This catches crashes and type errors without needing a GUI:
 
 ```bash
-swiftc -parse *.swift
+swiftc -parse main.swift Enums.swift AppDelegate.swift Views/*.swift Sketches/*.swift
 ```
 
 If `swiftc` is available with SDK support, also run a full type-check:
 
 ```bash
-swiftc -typecheck *.swift -framework Cocoa -target arm64-apple-macosx13.0
+swiftc -typecheck main.swift Enums.swift AppDelegate.swift Views/*.swift Sketches/*.swift -framework Cocoa -target arm64-apple-macosx13.0
 ```
 
 **Do not push or open a PR if either command reports errors or warnings about force-unwrapped optionals.**
@@ -47,8 +47,14 @@ if colour == (duckView?.duckColour ?? .yellow) { ... }
 - Colours must look good on both light and dark desktop wallpapers
 - Keep the duck whimsical, funny, and endearing
 
+## File structure
+
+- `main.swift`, `Enums.swift`, `AppDelegate.swift` — stay at the repo root
+- `Views/` — NSView subclasses that draw animations (e.g. `DuckView.swift`, `UfoOverlayView.swift`)
+- `Sketches/` — `AppDelegate` extension files, one per feature (e.g. `AppDelegate+UFO.swift`)
+
 ## Code style
 
 - No comments unless the reason is non-obvious
 - Follow the naming conventions already in the file
-- New features go in a new `AppDelegate+FeatureName.swift` extension file, with the enum in `Enums.swift`
+- New features: add the view subclass to `Views/`, the `AppDelegate` extension to `Sketches/`, and the enum to `Enums.swift`

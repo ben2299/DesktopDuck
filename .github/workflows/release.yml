@@ -18,7 +18,7 @@ jobs:
       - name: Build arm64 (Apple Silicon)
         run: |
           SDK=$(xcrun --sdk macosx --show-sdk-path)
-          swiftc *.swift -framework Cocoa \
+          swiftc main.swift Enums.swift AppDelegate.swift Views/*.swift Sketches/*.swift -framework Cocoa \
             -target arm64-apple-macosx13.0 -sdk "$SDK" \
             -o DesktopDuck-arm64
           mkdir -p DesktopDuck-arm64.app/Contents/MacOS
@@ -29,7 +29,7 @@ jobs:
       - name: Build x86_64 (Intel)
         run: |
           SDK=$(xcrun --sdk macosx --show-sdk-path)
-          swiftc *.swift -framework Cocoa \
+          swiftc main.swift Enums.swift AppDelegate.swift Views/*.swift Sketches/*.swift -framework Cocoa \
             -target x86_64-apple-macosx13.0 -sdk "$SDK" \
             -o DesktopDuck-x86_64
           mkdir -p DesktopDuck-intel.app/Contents/MacOS
