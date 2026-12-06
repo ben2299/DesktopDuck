@@ -53,7 +53,8 @@ jobs:
         run: |
           printf '## Downloads\n- **DesktopDuck-arm64.zip** — Apple Silicon (M1/M2/M3/M4)\n- **DesktopDuck-intel.zip** — Intel Mac\n\n## Installing\n1. Download the zip for your Mac, unzip it, and drag the app anywhere you like.\n2. The first time you open it, macOS may say it is damaged. If so, open Terminal and run:\n```\nxattr -cr /path/to/DesktopDuck.app\n```\nThen try opening it again.\n\n## What'\''s new\n%s\n' \
             "${{ github.event.head_commit.message }}" > release-notes.md
-          gh release create "build-${{ github.run_number }}" \
+          TAG="v$(date -u +'%Y%m%d%H%M')-${{ github.run_number }}"
+          gh release create "$TAG" \
             DesktopDuck-arm64.zip \
             DesktopDuck-intel.zip \
             --title "Build ${{ github.run_number }} ($(date -u +'%Y-%m-%d'))" \
