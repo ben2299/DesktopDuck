@@ -39,17 +39,12 @@ jobs:
 
       - name: Create release
         run: |
+          printf '## Downloads\n- **DesktopDuck-arm64.zip** — Apple Silicon (M1/M2/M3/M4)\n- **DesktopDuck-intel.zip** — Intel Mac\n\n## What'\''s new\n%s\n' \
+            "${{ github.event.head_commit.message }}" > release-notes.md
           gh release create "build-${{ github.run_number }}" \
             DesktopDuck-arm64.zip \
             DesktopDuck-intel.zip \
             --title "Build ${{ github.run_number }} ($(date -u +'%Y-%m-%d'))" \
-            --notes "Built from commit ${{ github.sha }}
-
-## Downloads
-- **DesktopDuck-arm64.zip** — Apple Silicon (M1/M2/M3/M4)
-- **DesktopDuck-intel.zip** — Intel Mac
-
-## What's new
-${{ github.event.head_commit.message }}"
+            --notes-file release-notes.md
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
