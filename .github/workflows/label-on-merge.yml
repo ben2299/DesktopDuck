@@ -1,0 +1,42 @@
+name: Label issue on merge
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  issues: write
+
+jobs:
+  label:
+    if: github.event.pull_request.merged == true
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Add done label and remove in-progress
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          ISSUE=$(echo "$PR_BODY" | grep -oE 'Closes #[0-9]+' | grep -oE '[0-9]+' | head -1)
+
+          if [ -z "$ISSUE" ]; then
+            echo "No issue reference found in PR body, skipping"
+            exit 0
+          fi
+
+          echo "PR merged — updating labels on issue #$ISSUE"
+
+          gh api repos/${{ github.repository }}/labels \
+            -f name="done" -f color="0e8a16" \
+            -f description="Implemented and merged" 2>/dev/null || true
+
+          gh api repos/${{ github.repository }}/issues/$ISSUE/labels \
+            -f "labels[]=done"
+
+          gh api -X DELETE \
+            repos/${{ github.repository }}/issues/$ISSUE/labels/in-progress 2>/dev/null || true
+
+          echo "Done — issue #$ISSUE labelled as done"
