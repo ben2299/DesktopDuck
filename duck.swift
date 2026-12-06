@@ -1,5 +1,47 @@
 import Cocoa
 
+enum DuckColour: CaseIterable {
+    case yellow
+    case blue
+    case green
+    case red
+    case white
+    case black
+
+    var title: String {
+        switch self {
+        case .yellow: return "Yellow (Default)"
+        case .blue:   return "Blue"
+        case .green:  return "Green"
+        case .red:    return "Red"
+        case .white:  return "White"
+        case .black:  return "Black"
+        }
+    }
+
+    var normalColor: NSColor {
+        switch self {
+        case .yellow: return NSColor(calibratedRed: 1.0,  green: 0.84, blue: 0.0,  alpha: 1.0)
+        case .blue:   return NSColor(calibratedRed: 0.20, green: 0.55, blue: 0.95, alpha: 1.0)
+        case .green:  return NSColor(calibratedRed: 0.22, green: 0.76, blue: 0.28, alpha: 1.0)
+        case .red:    return NSColor(calibratedRed: 0.90, green: 0.18, blue: 0.18, alpha: 1.0)
+        case .white:  return NSColor(calibratedWhite: 0.96, alpha: 1.0)
+        case .black:  return NSColor(calibratedWhite: 0.12, alpha: 1.0)
+        }
+    }
+
+    var exhaustedColor: NSColor {
+        switch self {
+        case .yellow: return NSColor(calibratedRed: 0.92, green: 0.78, blue: 0.12, alpha: 1.0)
+        case .blue:   return NSColor(calibratedRed: 0.15, green: 0.42, blue: 0.76, alpha: 1.0)
+        case .green:  return NSColor(calibratedRed: 0.17, green: 0.58, blue: 0.21, alpha: 1.0)
+        case .red:    return NSColor(calibratedRed: 0.70, green: 0.14, blue: 0.14, alpha: 1.0)
+        case .white:  return NSColor(calibratedWhite: 0.80, alpha: 1.0)
+        case .black:  return NSColor(calibratedWhite: 0.22, alpha: 1.0)
+        }
+    }
+}
+
 enum Hat: CaseIterable {
     case none
     case cowboy
@@ -678,6 +720,7 @@ class DuckView: NSView {
     var femaleSpeechText: String? = nil
     var vaderSpeechText: String? = nil
     var currentHat: Hat = .none
+    var duckColour: DuckColour = .yellow
     var isDragging = false
 
     // Limp state after UFO abduction
@@ -879,9 +922,9 @@ class DuckView: NSView {
             offsetX: maleOffsetX,
             facingRight: facingRight,
             step: step,
-            bodyColor: isExhausted || isLimping
-                ? NSColor(calibratedRed: 0.92, green: 0.78, blue: 0.12, alpha: 1.0)
-                : NSColor(calibratedRed: 1.0, green: 0.84, blue: 0.0, alpha: 1.0),
+            bodyColor: (isExhausted || isLimping)
+                ? duckColour.exhaustedColor
+                : duckColour.normalColor,
             isFemale: false,
             hat: currentHat,
             droopyEyes: isExhausted || isCrying || isLimping
@@ -1665,6 +1708,17 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let menu = NSMenu()
         menu.addItem(NSMenuItem(title: "Quack / Tip", action: #selector(deliverSpeech), keyEquivalent: ""))
 
+        let colourMenu = NSMenu()
+        for colour in DuckColour.allCases {
+            let item = NSMenuItem(title: colour.title, action: #selector(selectDuckColour(_:)), keyEquivalent: "")
+            item.representedObject = colour
+            if colour == duckView.duckColour { item.state = .on }
+            colourMenu.addItem(item)
+        }
+        let colourItem = NSMenuItem(title: "Duck Colour", action: nil, keyEquivalent: "")
+        colourItem.submenu = colourMenu
+        menu.addItem(colourItem)
+
         let sketchesMenu = NSMenu()
         sketchesMenu.addItem(NSMenuItem(title: "UFO Abduction", action: #selector(runUfoSketch), keyEquivalent: "u"))
         sketchesMenu.addItem(NSMenuItem(title: "Shield Throw", action: #selector(runShieldThrowSketch), keyEquivalent: "s"))
@@ -1738,6 +1792,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func runLaptopSketch() {
         prepareForManualSketch()
         startLaptopSketch()
+    }
+
+    @objc func selectDuckColour(_ sender: NSMenuItem) {
+        guard let colour = sender.representedObject as? DuckColour else { return }
+        duckView.duckColour = colour
+        duckView.needsDisplay = true
+        if let menu = sender.menu {
+            for item in menu.items { item.state = .off }
+        }
+        sender.state = .on
     }
 
     @objc func quitApp() {
