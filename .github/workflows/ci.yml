@@ -7,6 +7,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 jobs:
   build:
@@ -35,13 +36,17 @@ jobs:
             | tr '\n' ' ' | xargs)
           echo "sketches=$SKETCHES" >> $GITHUB_OUTPUT
 
-      - name: Build arm64
+      - name: Build arm64 and Intel
         if: steps.changes.outputs.changed == 'true'
         run: |
           SDK=$(xcrun --sdk macosx --show-sdk-path)
           swiftc main.swift Enums.swift AppDelegate.swift Views/*.swift Sketches/*.swift -framework Cocoa \
             -target arm64-apple-macosx13.0 -sdk "$SDK" \
-            -o DesktopDuck-arm64
+            -o DesktopDuck-arm64 &
+          swiftc main.swift Enums.swift AppDelegate.swift Views/*.swift Sketches/*.swift -framework Cocoa \
+            -target x86_64-apple-macosx13.0 -sdk "$SDK" \
+            -o DesktopDuck-x86_64 &
+          wait
           mkdir -p DesktopDuck-arm64.app/Contents/MacOS
           cp DesktopDuck-arm64 DesktopDuck-arm64.app/Contents/MacOS/DesktopDuck
           cp Info.plist DesktopDuck-arm64.app/Contents/
@@ -59,27 +64,18 @@ jobs:
             exit 1
           fi
 
-      - name: Capture screenshot and video per sketch
+      - name: Capture video per sketch
         if: steps.changes.outputs.changed == 'true' && steps.changes.outputs.sketches != ''
         run: |
           SKETCHES="${{ steps.changes.outputs.sketches }}"
-          if [ -n "$SKETCHES" ]; then
-            for SKETCH in $SKETCHES; do
-              echo "Capturing sketch: $SKETCH"
-              open DesktopDuck-arm64.app --args --run-sketch "$SKETCH"
-              sleep 6
-              screencapture -x "${SKETCH}-screenshot.png"
-              screencapture -xV 8 "${SKETCH}-recording.mov" || echo "Video unavailable for $SKETCH"
-              pkill -x DesktopDuck || true
-              sleep 1
-            done
-          else
-            open DesktopDuck-arm64.app
-            sleep 3
-            screencapture -x idle-screenshot.png
-            screencapture -xV 8 idle-recording.mov || echo "Video unavailable"
+          for SKETCH in $SKETCHES; do
+            echo "Capturing sketch: $SKETCH"
+            open DesktopDuck-arm64.app --args --run-sketch "$SKETCH"
+            screencapture -xV 12 "${SKETCH}-recording.mov" &
+            wait
             pkill -x DesktopDuck || true
-          fi
+            sleep 1
+          done
 
       - name: Push previews to ci-screenshots branch
         if: steps.changes.outputs.changed == 'true' && steps.changes.outputs.sketches != ''
@@ -101,7 +97,7 @@ jobs:
             git checkout --orphan ci-screenshots
           fi
 
-          for f in "$GITHUB_WORKSPACE"/*.png "$GITHUB_WORKSPACE"/*.mov; do
+          for f in "$GITHUB_WORKSPACE"/*.mov; do
             [ -f "$f" ] && cp "$f" "${{ github.run_id }}-$(basename "$f")"
           done
 
@@ -123,7 +119,7 @@ jobs:
             git push origin ci-screenshots
           fi
 
-      - name: Comment on PR with previews
+      - name: Comment on PR and issue with previews
         if: steps.changes.outputs.changed == 'true' && steps.changes.outputs.sketches != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -131,23 +127,20 @@ jobs:
           RAW="https://raw.githubusercontent.com/${{ github.repository }}/ci-screenshots/${{ github.run_id }}"
           SKETCHES="${{ steps.changes.outputs.sketches }}"
           printf '## Feature preview\n\n' > comment.md
-          if [ -n "$SKETCHES" ]; then
-            for SKETCH in $SKETCHES; do
-              printf '### %s\n\n![Screenshot](%s-%s-screenshot.png)\n\n🎬 [Download video](%s-%s-recording.mov)\n\n' \
-                "$SKETCH" "$RAW" "$SKETCH" "$RAW" "$SKETCH" >> comment.md
-            done
-          else
-            printf '![Screenshot](%s-idle-screenshot.png)\n\n🎬 [Download video](%s-idle-recording.mov)\n' \
-              "$RAW" "$RAW" >> comment.md
-          fi
+          for SKETCH in $SKETCHES; do
+            printf '### %s\n\n🎬 [Download video](%s-%s-recording.mov)\n\n' \
+              "$SKETCH" "$RAW" "$SKETCH" >> comment.md
+          done
+
           gh pr comment "${{ github.event.pull_request.number }}" \
             --repo "${{ github.repository }}" \
-            --body-file comment.md
+            --body-file comment.md &
 
-      - name: Build x86_64 (Intel)
-        if: steps.changes.outputs.changed == 'true'
-        run: |
-          SDK=$(xcrun --sdk macosx --show-sdk-path)
-          swiftc main.swift Enums.swift AppDelegate.swift Views/*.swift Sketches/*.swift -framework Cocoa \
-            -target x86_64-apple-macosx13.0 -sdk "$SDK" \
-            -o DesktopDuck-x86_64
+          ISSUE_NUMBER=$(echo "${{ github.head_ref }}" | grep -oE '[0-9]+$' || true)
+          if [ -n "$ISSUE_NUMBER" ]; then
+            gh issue comment "$ISSUE_NUMBER" \
+              --repo "${{ github.repository }}" \
+              --body-file comment.md &
+          fi
+
+          wait
