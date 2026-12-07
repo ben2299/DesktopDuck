@@ -86,4 +86,4 @@ Open an issue on GitHub or reach out directly to **[@ben2299](https://github.com
 
 ---
 
-Made with 🦆 by [@ben2299](https://github.com/ben2299). Questions or ideas? Open an issue or reach out directly on GitHub.
+Made with 🦆 by [@ben2299](https://github.com/ben2299) and [@olalala3](https://github.com/olalala3). Questions or ideas? Open an issue or reach out directly on GitHub.
