@@ -12,6 +12,7 @@ extension AppDelegate {
               shieldPhase == .none,
               ufoPhase == .none,
               snowDuckPhase == .none,
+              snowballChasePhase == .none,
               !duckView.isDragging,
               duckView.speechText == nil else { return }
         guard let screen = NSScreen.main else { return }

@@ -32,6 +32,7 @@ extension AppDelegate {
               shieldPhase == .none,
               ufoPhase == .none,
               snowDuckPhase == .none,
+              snowballChasePhase == .none,
               duckView.paperBall == nil,
               duckView.speechText == nil else { return }
 
@@ -90,6 +91,7 @@ extension AppDelegate {
         cancelShieldThrowIfNeeded()
         cancelUfoIfNeeded()
         cancelSnowDuckIfNeeded()
+        cancelSnowballChaseIfNeeded()
     }
 
     func cancelRomanceIfNeeded() {

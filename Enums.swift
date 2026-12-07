@@ -167,3 +167,13 @@ struct SnowDuckParticle {
     var vy: CGFloat
     var size: CGFloat
 }
+
+enum SnowballChasePhase {
+    case none
+    case snowballApproaching  // Giant snowball rolls in from the right chasing Ducky
+    case runningAway          // Ducky runs left trying to escape
+    case sweptUp              // Snowball catches and engulfs Ducky; limbs stick out
+    case rollingOffScreen     // Snow pile + Ducky rolls off the right edge
+    case returning            // Ducky walks back in with snow clinging to them
+    case shakingOff           // Ducky shakes the snow off; animation ends
+}
