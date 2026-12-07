@@ -30,6 +30,7 @@ jobs:
           fi
           SKETCHES=$(echo "$CHANGED_FILES" \
             | grep -oE 'Sketches/AppDelegate\+[^.]+\.swift' \
+            | grep -v 'Helpers' \
             | sed 's|Sketches/AppDelegate+||;s|\.swift||' \
             | tr '\n' ' ' | xargs)
           echo "sketches=$SKETCHES" >> $GITHUB_OUTPUT
