@@ -28,11 +28,11 @@ jobs:
             echo "changed=false" >> $GITHUB_OUTPUT
             echo "No Swift or plist files changed — skipping build"
           fi
-          SKETCH=$(echo "$CHANGED_FILES" \
+          SKETCHES=$(echo "$CHANGED_FILES" \
             | grep -oE 'Sketches/AppDelegate\+[^.]+\.swift' \
             | sed 's|Sketches/AppDelegate+||;s|\.swift||' \
-            | head -1)
-          echo "sketch=$SKETCH" >> $GITHUB_OUTPUT
+            | tr '\n' ' ' | xargs)
+          echo "sketches=$SKETCHES" >> $GITHUB_OUTPUT
 
       - name: Build arm64
         if: steps.changes.outputs.changed == 'true'
@@ -48,30 +48,39 @@ jobs:
       - name: Smoke test (boot check)
         if: steps.changes.outputs.changed == 'true'
         run: |
-          SKETCH="${{ steps.changes.outputs.sketch }}"
-          if [ -n "$SKETCH" ]; then
-            echo "Launching with --run-sketch $SKETCH"
-            open DesktopDuck-arm64.app --args --run-sketch "$SKETCH"
-          else
-            open DesktopDuck-arm64.app
-          fi
+          open DesktopDuck-arm64.app
           sleep 5
           if pgrep -x DesktopDuck > /dev/null; then
             echo "Boot smoke test passed — app still running after 5s"
+            pkill -x DesktopDuck
           else
             echo "App crashed on boot"
             exit 1
           fi
 
-      - name: Capture screenshot and video
+      - name: Capture screenshot and video per sketch
         if: steps.changes.outputs.changed == 'true'
         run: |
-          sleep 3
-          screencapture -x screenshot.png
-          screencapture -xV 8 recording.mov || echo "Video capture unavailable, skipping"
-          pkill -x DesktopDuck || true
+          SKETCHES="${{ steps.changes.outputs.sketches }}"
+          if [ -n "$SKETCHES" ]; then
+            for SKETCH in $SKETCHES; do
+              echo "Capturing sketch: $SKETCH"
+              open DesktopDuck-arm64.app --args --run-sketch "$SKETCH"
+              sleep 6
+              screencapture -x "${SKETCH}-screenshot.png"
+              screencapture -xV 8 "${SKETCH}-recording.mov" || echo "Video unavailable for $SKETCH"
+              pkill -x DesktopDuck || true
+              sleep 1
+            done
+          else
+            open DesktopDuck-arm64.app
+            sleep 3
+            screencapture -x idle-screenshot.png
+            screencapture -xV 8 idle-recording.mov || echo "Video unavailable"
+            pkill -x DesktopDuck || true
+          fi
 
-      - name: Push preview to ci-screenshots branch
+      - name: Push previews to ci-screenshots branch
         if: steps.changes.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -91,22 +100,31 @@ jobs:
             git checkout --orphan ci-screenshots
           fi
 
-          cp "$GITHUB_WORKSPACE/screenshot.png" "${{ github.run_id }}-screenshot.png"
-          [ -f "$GITHUB_WORKSPACE/recording.mov" ] && \
-            cp "$GITHUB_WORKSPACE/recording.mov" "${{ github.run_id }}-recording.mov"
+          for f in "$GITHUB_WORKSPACE"/*.png "$GITHUB_WORKSPACE"/*.mov; do
+            [ -f "$f" ] && cp "$f" "${{ github.run_id }}-$(basename "$f")"
+          done
 
           git add .
           git commit -m "Preview for PR #${{ github.event.pull_request.number }} (run ${{ github.run_id }})"
           git push origin ci-screenshots
 
-      - name: Comment on PR with preview
+      - name: Comment on PR with previews
         if: steps.changes.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           RAW="https://raw.githubusercontent.com/${{ github.repository }}/ci-screenshots/${{ github.run_id }}"
-          printf '## Feature preview\n\n![Screenshot](%s-screenshot.png)\n\n🎬 [Download video recording](%s-recording.mov)\n' \
-            "$RAW" "$RAW" > comment.md
+          SKETCHES="${{ steps.changes.outputs.sketches }}"
+          printf '## Feature preview\n\n' > comment.md
+          if [ -n "$SKETCHES" ]; then
+            for SKETCH in $SKETCHES; do
+              printf '### %s\n\n![Screenshot](%s-%s-screenshot.png)\n\n🎬 [Download video](%s-%s-recording.mov)\n\n' \
+                "$SKETCH" "$RAW" "$SKETCH" "$RAW" "$SKETCH" >> comment.md
+            done
+          else
+            printf '![Screenshot](%s-idle-screenshot.png)\n\n🎬 [Download video](%s-idle-recording.mov)\n' \
+              "$RAW" "$RAW" >> comment.md
+          fi
           gh pr comment "${{ github.event.pull_request.number }}" \
             --repo "${{ github.repository }}" \
             --body-file comment.md
