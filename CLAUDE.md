@@ -59,12 +59,26 @@ if colour == (duckView?.duckColour ?? .yellow) { ... }
 - Follow the naming conventions already in the file
 - New features: add the view subclass to `Views/`, the `AppDelegate` extension to `Sketches/`, and the enum to `Enums.swift`
 
-## Registering a new sketch for CI previews
+## Registering a new sketch — two places, both required
 
-Every new sketch **must** be added to `runDemoSketch(named:)` in `Sketches/AppDelegate+Helpers.swift`. The CI detects changed `Sketches/AppDelegate+*.swift` files, extracts the name (e.g. `AppDelegate+MySketch.swift` → `"mysketch"`), and calls `runDemoSketch(named: "mysketch")` to capture the preview video. If the case is missing the app boots but no animation plays and the video will just show the idle duck.
+Every new sketch **must** be added in **two places** inside `Sketches/AppDelegate+Helpers.swift`:
+
+### 1. `runDemoSketch(named:)` — required for CI previews
+
+The CI detects changed `Sketches/AppDelegate+*.swift` files, extracts the name (e.g. `AppDelegate+MySketch.swift` → `"mysketch"`), and calls `runDemoSketch(named: "mysketch")` to capture the preview video. If the case is missing the app boots but no animation plays and the video will just show the idle duck.
 
 ```swift
 case "mysketch": startMySketch()
 ```
 
 The case string must be the filename suffix lowercased exactly (e.g. `AppDelegate+RainDance.swift` → `"raindance"`).
+
+### 2. `allSketches` array in `startScheduledSketch()` — required for the random sequence
+
+This is the list the app draws from every 7 minutes (70% chance). **If a sketch is not in this array it will never appear automatically** — it will only run when triggered manually from the menu.
+
+```swift
+let allSketches = ["romance", "lightsaber", ..., "mysketch"]
+```
+
+Add the same lowercased name string here as you used in `runDemoSketch`.
