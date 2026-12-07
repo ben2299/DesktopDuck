@@ -36,13 +36,17 @@ jobs:
             | tr '\n' ' ' | xargs)
           echo "sketches=$SKETCHES" >> $GITHUB_OUTPUT
 
-      - name: Build arm64
+      - name: Build arm64 and Intel
         if: steps.changes.outputs.changed == 'true'
         run: |
           SDK=$(xcrun --sdk macosx --show-sdk-path)
           swiftc main.swift Enums.swift AppDelegate.swift Views/*.swift Sketches/*.swift -framework Cocoa \
             -target arm64-apple-macosx13.0 -sdk "$SDK" \
-            -o DesktopDuck-arm64
+            -o DesktopDuck-arm64 &
+          swiftc main.swift Enums.swift AppDelegate.swift Views/*.swift Sketches/*.swift -framework Cocoa \
+            -target x86_64-apple-macosx13.0 -sdk "$SDK" \
+            -o DesktopDuck-x86_64 &
+          wait
           mkdir -p DesktopDuck-arm64.app/Contents/MacOS
           cp DesktopDuck-arm64 DesktopDuck-arm64.app/Contents/MacOS/DesktopDuck
           cp Info.plist DesktopDuck-arm64.app/Contents/
@@ -115,7 +119,7 @@ jobs:
             git push origin ci-screenshots
           fi
 
-      - name: Comment on PR with previews
+      - name: Comment on PR and issue with previews
         if: steps.changes.outputs.changed == 'true' && steps.changes.outputs.sketches != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -127,35 +131,16 @@ jobs:
             printf '### %s\n\n🎬 [Download video](%s-%s-recording.mov)\n\n' \
               "$SKETCH" "$RAW" "$SKETCH" >> comment.md
           done
+
           gh pr comment "${{ github.event.pull_request.number }}" \
             --repo "${{ github.repository }}" \
-            --body-file comment.md
+            --body-file comment.md &
 
-      - name: Comment on issue with previews
-        if: steps.changes.outputs.changed == 'true' && steps.changes.outputs.sketches != ''
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
           ISSUE_NUMBER=$(echo "${{ github.head_ref }}" | grep -oE '[0-9]+$' || true)
-          if [ -z "$ISSUE_NUMBER" ]; then
-            echo "No issue number found in branch name, skipping"
-            exit 0
+          if [ -n "$ISSUE_NUMBER" ]; then
+            gh issue comment "$ISSUE_NUMBER" \
+              --repo "${{ github.repository }}" \
+              --body-file comment.md &
           fi
-          RAW="https://raw.githubusercontent.com/${{ github.repository }}/ci-screenshots/${{ github.run_id }}"
-          SKETCHES="${{ steps.changes.outputs.sketches }}"
-          printf '## Feature preview\n\n' > issue-comment.md
-          for SKETCH in $SKETCHES; do
-            printf '### %s\n\n🎬 [Download video](%s-%s-recording.mov)\n\n' \
-              "$SKETCH" "$RAW" "$SKETCH" >> issue-comment.md
-          done
-          gh issue comment "$ISSUE_NUMBER" \
-            --repo "${{ github.repository }}" \
-            --body-file issue-comment.md
 
-      - name: Build x86_64 (Intel)
-        if: steps.changes.outputs.changed == 'true'
-        run: |
-          SDK=$(xcrun --sdk macosx --show-sdk-path)
-          swiftc main.swift Enums.swift AppDelegate.swift Views/*.swift Sketches/*.swift -framework Cocoa \
-            -target x86_64-apple-macosx13.0 -sdk "$SDK" \
-            -o DesktopDuck-x86_64
+          wait
