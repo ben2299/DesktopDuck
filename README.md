@@ -8,6 +8,8 @@ DesktopDuck is a free, open-source macOS app that places an animated duck direct
 
 It's part productivity nudge, part digital companion, and part absurdist comedy show.
 
+![DesktopDuck waddling on the desktop](https://raw.githubusercontent.com/ben2299/DesktopDuck/ci-screenshots/47823271087-Helpers-screenshot.png)
+
 ## What can the duck do?
 
 ### Always-on behaviour
