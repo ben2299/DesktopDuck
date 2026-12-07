@@ -151,3 +151,19 @@ struct LeafParticle {
     var color: NSColor
     var isFront: Bool
 }
+
+enum SnowDuckPhase {
+    case none
+    case hutAppearing      // Half-hut slides in from the right edge beside the duck
+    case snowFalling       // Snow cascades off the roof and buries the duck
+    case snowmanHead       // Duck pops up from snow pile with snowman features
+    case shakeOff          // Duck shakes the snow off and animation clears
+}
+
+struct SnowDuckParticle {
+    var x: CGFloat
+    var y: CGFloat
+    var vx: CGFloat
+    var vy: CGFloat
+    var size: CGFloat
+}
