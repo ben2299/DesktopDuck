@@ -4,6 +4,10 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: write
+  pull-requests: write
+
 jobs:
   build:
     runs-on: macos-latest
@@ -43,11 +47,58 @@ jobs:
           sleep 5
           if pgrep -x DesktopDuck > /dev/null; then
             echo "Boot smoke test passed — app still running after 5s"
-            pkill -x DesktopDuck
           else
             echo "App crashed on boot"
             exit 1
           fi
+
+      - name: Capture screenshot and video
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          sleep 3
+          screencapture -x screenshot.png
+          screencapture -xV 8 recording.mov || echo "Video capture unavailable, skipping"
+          pkill -x DesktopDuck || true
+
+      - name: Push preview to ci-screenshots branch
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+
+          WORK=$(mktemp -d)
+          cd "$WORK"
+          git init
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+
+          if git ls-remote --exit-code origin ci-screenshots; then
+            git fetch origin ci-screenshots
+            git checkout -b ci-screenshots origin/ci-screenshots
+          else
+            git checkout --orphan ci-screenshots
+          fi
+
+          cp "$GITHUB_WORKSPACE/screenshot.png" "${{ github.run_id }}-screenshot.png"
+          [ -f "$GITHUB_WORKSPACE/recording.mov" ] && \
+            cp "$GITHUB_WORKSPACE/recording.mov" "${{ github.run_id }}-recording.mov"
+
+          git add .
+          git commit -m "Preview for PR #${{ github.event.pull_request.number }} (run ${{ github.run_id }})"
+          git push origin ci-screenshots
+
+      - name: Comment on PR with preview
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          RAW="https://raw.githubusercontent.com/${{ github.repository }}/ci-screenshots/${{ github.run_id }}"
+          printf '## Feature preview\n\n![Screenshot](%s-screenshot.png)\n\n🎬 [Download video recording](%s-recording.mov)\n' \
+            "$RAW" "$RAW" > comment.md
+          gh pr comment "${{ github.event.pull_request.number }}" \
+            --repo "${{ github.repository }}" \
+            --body-file comment.md
 
       - name: Build x86_64 (Intel)
         if: steps.changes.outputs.changed == 'true'
