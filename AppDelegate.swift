@@ -72,6 +72,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     var snowDuckPhase: SnowDuckPhase = .none
     var snowDuckTicks: Int = 0
 
+    // Snowball chase sketch state
+    var snowballChasePhase: SnowballChasePhase = .none
+    var snowballChaseTicks: Int = 0
+    var savedLocationBeforeSnowball: NSPoint = .zero
+
     // Mouse idle & paper ball wake-up state
     var lastMouseActivity: Date = Date()
     var lastPaperBallTime: Date = .distantPast
@@ -231,6 +236,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         sketchesMenu.addItem(NSMenuItem(title: "Master Yoda", action: #selector(runYodaSketch), keyEquivalent: ""))
         sketchesMenu.addItem(NSMenuItem(title: "Laptop Typing", action: #selector(runLaptopSketch), keyEquivalent: ""))
         sketchesMenu.addItem(NSMenuItem(title: "Snow Duck", action: #selector(runSnowDuckSketch), keyEquivalent: ""))
+        sketchesMenu.addItem(NSMenuItem(title: "Snowball Chase", action: #selector(runSnowballChaseSketch), keyEquivalent: ""))
 
         let sketchesItem = NSMenuItem(title: "Sketches", action: nil, keyEquivalent: "")
         sketchesItem.submenu = sketchesMenu
@@ -301,6 +307,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         startSnowDuckSketch()
     }
 
+    @objc func runSnowballChaseSketch() {
+        prepareForManualSketch()
+        startSnowballChaseSketch()
+    }
+
     @objc func selectDuckColour(_ sender: NSMenuItem) {
         guard let colour = sender.representedObject as? DuckColour else { return }
         duckView.duckColour = colour
@@ -362,7 +373,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         Timer.scheduledTimer(withTimeInterval: sketchCheckInterval, repeats: true) { _ in
             if Double.random(in: 0...1) < self.sketchChance {
-                switch Int.random(in: 0..<10) {
+                switch Int.random(in: 0..<11) {
                 case 0:
                     self.startRomanceSketch()
                 case 1:
@@ -381,6 +392,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     self.startShieldThrowSketch()
                 case 8:
                     self.startSnowDuckSketch()
+                case 9:
+                    self.startSnowballChaseSketch()
                 default:
                     self.startUfoSketch()
                 }

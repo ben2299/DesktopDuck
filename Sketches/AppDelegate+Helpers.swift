@@ -48,6 +48,7 @@ extension AppDelegate {
         case "lemonade":          startLemonadeStandSketch()
         case "footprints":        startFootprintTrailSketch()
         case "snowduck":          startSnowDuckSketch()
+        case "snowballchase":     startSnowballChaseSketch()
         default:                  break
         }
     }
@@ -105,6 +106,11 @@ extension AppDelegate {
 
         if snowDuckPhase != .none {
             updateSnowDuckSketch()
+            return
+        }
+
+        if snowballChasePhase != .none {
+            updateSnowballChaseSketch()
             return
         }
 

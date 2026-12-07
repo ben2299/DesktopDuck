@@ -60,6 +60,14 @@ class DuckView: NSView {
     var showSnowmanFeatures: Bool = false
     var snowDuckParticles: [SnowDuckParticle] = []
 
+    // Snowball chase visual state
+    var showSnowball: Bool = false
+    var snowballX: CGFloat = 400
+    var snowballRollAngle: CGFloat = 0
+    var snowballRadius: CGFloat = 50
+    var duckInsideSnowball: Bool = false
+    var snowClumpParticles: [SnowDuckParticle] = []
+
     // Paper ball visual state
     var paperBall: PaperBallState? = nil
 
@@ -205,6 +213,10 @@ class DuckView: NSView {
             drawSnowHut(slideX: hutSlideX)
         }
 
+        if showSnowball && !duckInsideSnowball {
+            drawBigSnowball(centerX: snowballX, radius: snowballRadius, rollAngle: snowballRollAngle)
+        }
+
         NSGraphicsContext.saveGraphicsState()
         let limpBobY: CGFloat = isLimping ? abs(sin(limpPhase)) * 3.0 : 0
         if duckLiftY != 0 || duckSpinAngle != 0 || limpBobY != 0 {
@@ -244,6 +256,12 @@ class DuckView: NSView {
 
         if snowPileHeight > 0 {
             drawSnowPile(centerX: maleOffsetX + 50, height: snowPileHeight)
+        }
+
+        if showSnowball && duckInsideSnowball {
+            let duckCX: CGFloat = hasCompanion ? 92 : 160
+            drawBigSnowball(centerX: duckCX, radius: snowballRadius, rollAngle: snowballRollAngle)
+            drawEngulfedLimbs(centerX: duckCX, radius: snowballRadius)
         }
 
         if showLeafPile {
@@ -299,6 +317,11 @@ class DuckView: NSView {
 
         for p in snowDuckParticles {
             NSColor(calibratedWhite: 0.97, alpha: 0.92).setFill()
+            NSBezierPath(ovalIn: NSRect(x: p.x - p.size / 2, y: p.y - p.size / 2, width: p.size, height: p.size)).fill()
+        }
+
+        for p in snowClumpParticles {
+            NSColor(calibratedWhite: 0.97, alpha: 0.9).setFill()
             NSBezierPath(ovalIn: NSRect(x: p.x - p.size / 2, y: p.y - p.size / 2, width: p.size, height: p.size)).fill()
         }
     }
@@ -830,6 +853,58 @@ class DuckView: NSView {
             let sx = smileBaseX + CGFloat(i) * 5 * dir
             let sy: CGFloat = 50 - abs(CGFloat(i) - 1) * 2
             NSBezierPath(ovalIn: NSRect(x: sx, y: sy, width: 3.5, height: 3.5)).fill()
+        }
+    }
+
+    private func drawBigSnowball(centerX: CGFloat, radius: CGFloat, rollAngle: CGFloat) {
+        let cy = radius
+
+        NSColor(calibratedWhite: 0.97, alpha: 1.0).setFill()
+        let ball = NSBezierPath(ovalIn: NSRect(x: centerX - radius, y: cy - radius, width: radius * 2, height: radius * 2))
+        ball.fill()
+
+        NSGraphicsContext.saveGraphicsState()
+        ball.addClip()
+        NSColor(calibratedRed: 0.76, green: 0.88, blue: 0.98, alpha: 0.55).setStroke()
+        for i in 0..<5 {
+            let a = rollAngle + CGFloat(i) * (.pi * 2.0 / 5.0)
+            let lx = centerX + cos(a) * radius * 0.4
+            let ly = cy + sin(a) * radius * 0.4
+            let arc = NSBezierPath()
+            arc.lineWidth = 1.5
+            arc.appendArc(
+                withCenter: NSPoint(x: lx, y: ly),
+                radius: radius * 0.55,
+                startAngle: (a * 180 / .pi),
+                endAngle: (a * 180 / .pi) + 130
+            )
+            arc.stroke()
+        }
+        NSGraphicsContext.restoreGraphicsState()
+
+        NSColor(calibratedRed: 0.76, green: 0.88, blue: 0.98, alpha: 0.85).setStroke()
+        ball.lineWidth = 2.2
+        ball.stroke()
+
+        NSColor(calibratedRed: 0.76, green: 0.88, blue: 0.98, alpha: 0.28).setFill()
+        NSBezierPath(ovalIn: NSRect(x: centerX - radius * 0.78, y: 0, width: radius * 1.56, height: 5)).fill()
+    }
+
+    private func drawEngulfedLimbs(centerX: CGFloat, radius: CGFloat) {
+        let cy = radius
+        NSColor(calibratedRed: 1.0, green: 0.55, blue: 0.0, alpha: 1.0).setStroke()
+        let angles: [CGFloat] = [-0.38, 0.28, 2.05, 2.72]
+        for a in angles {
+            let bx = centerX + cos(a) * (radius - 5)
+            let by = cy + sin(a) * (radius - 5)
+            let ex = centerX + cos(a) * (radius + 15)
+            let ey = cy + sin(a) * (radius + 15)
+            let limb = NSBezierPath()
+            limb.lineWidth = 3.5
+            limb.lineCapStyle = .round
+            limb.move(to: NSPoint(x: bx, y: by))
+            limb.line(to: NSPoint(x: ex, y: ey))
+            limb.stroke()
         }
     }
 
