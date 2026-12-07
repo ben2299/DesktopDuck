@@ -29,7 +29,7 @@ extension AppDelegate {
         snowballChaseTicks = 0
         duckView.showSnowball = true
         duckView.duckInsideSnowball = false
-        duckView.snowballX = 350
+        duckView.snowballX = 500
         duckView.snowballRollAngle = 0
         duckView.snowClumpParticles = []
         duckView.duckLiftY = 0
@@ -62,16 +62,16 @@ extension AppDelegate {
             break
 
         case .snowballApproaching:
-            duckView.snowballX = max(230, 350 - CGFloat(snowballChaseTicks) * 4.8)
+            duckView.snowballX = max(280, 500 - CGFloat(snowballChaseTicks) * 5.5)
             duckView.snowballRollAngle -= 0.12
-            if snowballChaseTicks >= 25 {
+            if snowballChaseTicks >= 40 {
                 snowballChasePhase = .runningAway
                 snowballChaseTicks = 0
                 duckView.speechText = "RUN! RUN! RUN!"
             }
 
         case .runningAway:
-            duckView.snowballX = max(165, 230 - CGFloat(snowballChaseTicks) * 3.2)
+            duckView.snowballX = max(163, 280 - CGFloat(snowballChaseTicks) * 3.9)
             duckView.snowballRollAngle -= 0.18
             duckView.step += 1
             if snowballChaseTicks % 2 == 0 {
@@ -79,11 +79,11 @@ extension AppDelegate {
                 origin.x -= 4
                 window.setFrameOrigin(origin)
             }
-            if snowballChaseTicks >= 20 {
+            if snowballChaseTicks >= 30 {
                 snowballChasePhase = .sweptUp
                 snowballChaseTicks = 0
                 duckView.duckInsideSnowball = true
-                duckView.snowballX = 160
+                duckView.snowballX = 163
                 duckView.speechText = "NOT THE DUCK! NOT THE DUCK!"
             }
 

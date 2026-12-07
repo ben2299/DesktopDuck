@@ -261,7 +261,7 @@ class DuckView: NSView {
         if showSnowball && duckInsideSnowball {
             let duckCX: CGFloat = hasCompanion ? 92 : 160
             drawBigSnowball(centerX: duckCX, radius: snowballRadius, rollAngle: snowballRollAngle)
-            drawEngulfedLimbs(centerX: duckCX, radius: snowballRadius)
+            drawEngulfedLimbs(centerX: duckCX, radius: snowballRadius, rollAngle: snowballRollAngle)
         }
 
         if showLeafPile {
@@ -890,11 +890,12 @@ class DuckView: NSView {
         NSBezierPath(ovalIn: NSRect(x: centerX - radius * 0.78, y: 0, width: radius * 1.56, height: 5)).fill()
     }
 
-    private func drawEngulfedLimbs(centerX: CGFloat, radius: CGFloat) {
+    private func drawEngulfedLimbs(centerX: CGFloat, radius: CGFloat, rollAngle: CGFloat) {
         let cy = radius
         NSColor(calibratedRed: 1.0, green: 0.55, blue: 0.0, alpha: 1.0).setStroke()
-        let angles: [CGFloat] = [-0.38, 0.28, 2.05, 2.72]
-        for a in angles {
+        let baseAngles: [CGFloat] = [-0.38, 0.28, 2.05, 2.72]
+        for base in baseAngles {
+            let a = base + rollAngle
             let bx = centerX + cos(a) * (radius - 5)
             let by = cy + sin(a) * (radius - 5)
             let ex = centerX + cos(a) * (radius + 15)
