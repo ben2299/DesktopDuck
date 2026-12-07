@@ -87,6 +87,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     let sketchCheckInterval: TimeInterval = 420
     let sketchChance: Double = 0.7
 
+    // Sketch repeat prevention — same sketch cannot auto-play within 30 minutes
+    let sketchCooldown: TimeInterval = 1800
+    var lastSketchRunAt: [String: Date] = [:]
+
     let quotes = [
         "Quack! You're doing great. Keep pushing forward!",
         "Small steps every day still move you across the pond.",
@@ -373,30 +377,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         Timer.scheduledTimer(withTimeInterval: sketchCheckInterval, repeats: true) { _ in
             if Double.random(in: 0...1) < self.sketchChance {
-                switch Int.random(in: 0..<11) {
-                case 0:
-                    self.startRomanceSketch()
-                case 1:
-                    self.startLightsaberSketch()
-                case 2:
-                    self.startYodaSketch()
-                case 3:
-                    self.startLaptopSketch()
-                case 4:
-                    self.startLeafPileSketch()
-                case 5:
-                    self.startLemonadeStandSketch()
-                case 6:
-                    self.startFootprintTrailSketch()
-                case 7:
-                    self.startShieldThrowSketch()
-                case 8:
-                    self.startSnowDuckSketch()
-                case 9:
-                    self.startSnowballChaseSketch()
-                default:
-                    self.startUfoSketch()
-                }
+                self.startScheduledSketch()
             }
         }
 
