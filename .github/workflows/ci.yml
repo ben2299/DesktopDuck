@@ -59,7 +59,7 @@ jobs:
           fi
 
       - name: Capture screenshot and video per sketch
-        if: steps.changes.outputs.changed == 'true'
+        if: steps.changes.outputs.changed == 'true' && steps.changes.outputs.sketches != ''
         run: |
           SKETCHES="${{ steps.changes.outputs.sketches }}"
           if [ -n "$SKETCHES" ]; then
@@ -81,7 +81,7 @@ jobs:
           fi
 
       - name: Push previews to ci-screenshots branch
-        if: steps.changes.outputs.changed == 'true'
+        if: steps.changes.outputs.changed == 'true' && steps.changes.outputs.sketches != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -109,7 +109,7 @@ jobs:
           git push origin ci-screenshots
 
       - name: Comment on PR with previews
-        if: steps.changes.outputs.changed == 'true'
+        if: steps.changes.outputs.changed == 'true' && steps.changes.outputs.sketches != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
