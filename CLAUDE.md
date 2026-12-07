@@ -82,3 +82,11 @@ let allSketches = ["romance", "lightsaber", ..., "mysketch"]
 ```
 
 Add the same lowercased name string here as you used in `runDemoSketch`.
+
+## Updating the README — required for every new sketch
+
+When you add a new sketch, **update `README.md`** in the same PR:
+
+1. Add a row to the **Sketches** table in `README.md` with the sketch name and a one-line description of what happens
+2. Keep the description brief, funny, and written for a non-technical reader
+3. The table lives under `## What can the duck do?` → `### Sketches (mini-animations)`
