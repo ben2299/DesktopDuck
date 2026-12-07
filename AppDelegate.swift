@@ -390,5 +390,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         Timer.scheduledTimer(withTimeInterval: 0.08, repeats: true) { _ in
             self.updatePosition()
         }
+
+        if let idx = CommandLine.arguments.firstIndex(of: "--run-sketch"),
+           idx + 1 < CommandLine.arguments.count {
+            let name = CommandLine.arguments[idx + 1]
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                self.runDemoSketch(named: name)
+            }
+        }
     }
 }

@@ -36,6 +36,22 @@ extension AppDelegate {
         scheduleBubbleHide(after: 7.0)
     }
 
+    func runDemoSketch(named name: String) {
+        switch name.lowercased() {
+        case "ufo":               startUfoSketch()
+        case "shield":            startShieldThrowSketch()
+        case "romance":           startRomanceSketch()
+        case "lightsaber":        startLightsaberSketch()
+        case "yoda":              startYodaSketch()
+        case "laptop":            startLaptopSketch()
+        case "leafpile":          startLeafPileSketch()
+        case "lemonade":          startLemonadeStandSketch()
+        case "footprints":        startFootprintTrailSketch()
+        case "snowduck":          startSnowDuckSketch()
+        default:                  break
+        }
+    }
+
     func updatePosition() {
         if duckView.isDragging {
             return

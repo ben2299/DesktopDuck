@@ -21,13 +21,18 @@ jobs:
       - name: Check for Swift/plist changes
         id: changes
         run: |
-          if git diff --name-only "${{ github.event.pull_request.base.sha }}" HEAD \
-            | grep -qE '\.swift$|^Info\.plist$'; then
+          CHANGED_FILES=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" HEAD)
+          if echo "$CHANGED_FILES" | grep -qE '\.swift$|^Info\.plist$'; then
             echo "changed=true" >> $GITHUB_OUTPUT
           else
             echo "changed=false" >> $GITHUB_OUTPUT
             echo "No Swift or plist files changed — skipping build"
           fi
+          SKETCH=$(echo "$CHANGED_FILES" \
+            | grep -oE 'Sketches/AppDelegate\+[^.]+\.swift' \
+            | sed 's|Sketches/AppDelegate+||;s|\.swift||' \
+            | head -1)
+          echo "sketch=$SKETCH" >> $GITHUB_OUTPUT
 
       - name: Build arm64
         if: steps.changes.outputs.changed == 'true'
@@ -43,7 +48,13 @@ jobs:
       - name: Smoke test (boot check)
         if: steps.changes.outputs.changed == 'true'
         run: |
-          open DesktopDuck-arm64.app
+          SKETCH="${{ steps.changes.outputs.sketch }}"
+          if [ -n "$SKETCH" ]; then
+            echo "Launching with --run-sketch $SKETCH"
+            open DesktopDuck-arm64.app --args --run-sketch "$SKETCH"
+          else
+            open DesktopDuck-arm64.app
+          fi
           sleep 5
           if pgrep -x DesktopDuck > /dev/null; then
             echo "Boot smoke test passed — app still running after 5s"
