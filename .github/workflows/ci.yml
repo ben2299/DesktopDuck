@@ -36,17 +36,13 @@ jobs:
             | tr '\n' ' ' | xargs)
           echo "sketches=$SKETCHES" >> $GITHUB_OUTPUT
 
-      - name: Build arm64 and Intel
+      - name: Build arm64
         if: steps.changes.outputs.changed == 'true'
         run: |
           SDK=$(xcrun --sdk macosx --show-sdk-path)
           swiftc main.swift Enums.swift AppDelegate.swift Views/*.swift Sketches/*.swift -framework Cocoa \
             -target arm64-apple-macosx13.0 -sdk "$SDK" \
-            -o DesktopDuck-arm64 &
-          swiftc main.swift Enums.swift AppDelegate.swift Views/*.swift Sketches/*.swift -framework Cocoa \
-            -target x86_64-apple-macosx13.0 -sdk "$SDK" \
-            -o DesktopDuck-x86_64 &
-          wait
+            -o DesktopDuck-arm64
           mkdir -p DesktopDuck-arm64.app/Contents/MacOS
           cp DesktopDuck-arm64 DesktopDuck-arm64.app/Contents/MacOS/DesktopDuck
           cp Info.plist DesktopDuck-arm64.app/Contents/
