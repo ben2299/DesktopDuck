@@ -108,6 +108,20 @@ jobs:
           git commit -m "Preview for PR #${{ github.event.pull_request.number }} (run ${{ github.run_id }})"
           git push origin ci-screenshots
 
+          CUTOFF=$(date -u -v-7d '+%s')
+          REMOVED=0
+          for f in $(git ls-files); do
+            COMMIT_DATE=$(git log -1 --format="%ct" -- "$f")
+            if [ -n "$COMMIT_DATE" ] && [ "$COMMIT_DATE" -lt "$CUTOFF" ]; then
+              git rm "$f"
+              REMOVED=$((REMOVED + 1))
+            fi
+          done
+          if [ "$REMOVED" -gt 0 ]; then
+            git commit -m "Prune previews older than 7 days ($REMOVED files)"
+            git push origin ci-screenshots
+          fi
+
       - name: Comment on PR with previews
         if: steps.changes.outputs.changed == 'true' && steps.changes.outputs.sketches != ''
         env:
