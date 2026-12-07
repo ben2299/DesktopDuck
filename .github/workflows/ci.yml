@@ -67,7 +67,8 @@ jobs:
           for SKETCH in $SKETCHES; do
             echo "Capturing sketch: $SKETCH"
             open DesktopDuck-arm64.app --args --run-sketch "$SKETCH"
-            screencapture -xV 12 "${SKETCH}-recording.mov"
+            screencapture -xV 12 "${SKETCH}-recording.mov" &
+            wait
             pkill -x DesktopDuck || true
             sleep 1
           done
