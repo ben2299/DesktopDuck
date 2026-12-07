@@ -936,19 +936,33 @@ class DuckView: NSView {
             NSRect(x: headCenterX - 12, y: headTopY + 1, width: 24, height: 18).fill()
             NSColor(calibratedRed: 0.78, green: 0.15, blue: 0.15, alpha: 1.0).setFill()
             NSRect(x: headCenterX - 12, y: headTopY + 2, width: 24, height: 3).fill()
+            let eyeCenterX = headCenterX + 5.0 * dir
+            NSColor(calibratedWhite: 0.72, alpha: 1.0).setStroke()
+            let monocle = NSBezierPath(ovalIn: NSRect(x: eyeCenterX - 5.5, y: 59.5, width: 11, height: 11))
+            monocle.lineWidth = 1.5
+            monocle.stroke()
+            NSColor(calibratedWhite: 0.45, alpha: 0.85).setStroke()
+            let cord = NSBezierPath()
+            cord.lineWidth = 0.9
+            cord.move(to: NSPoint(x: eyeCenterX, y: 59.5))
+            cord.line(to: NSPoint(x: eyeCenterX - 4.0 * dir, y: 50))
+            cord.stroke()
         case .santaHat:
             NSColor(calibratedRed: 0.85, green: 0.12, blue: 0.15, alpha: 1.0).setFill()
             let cone = NSBezierPath()
-            let tipX = headCenterX - (18 * dir)
-            let tipY = headTopY + 8
-            cone.move(to: NSPoint(x: headCenterX - 14, y: headTopY + 1))
-            cone.line(to: NSPoint(x: headCenterX + 14, y: headTopY + 1))
+            let tipX = headCenterX - (20.0 * dir)
+            let tipY = headTopY + 24
+            cone.move(to: NSPoint(x: headCenterX - 15, y: headTopY + 3))
+            cone.line(to: NSPoint(x: headCenterX + 15, y: headTopY + 3))
             cone.line(to: NSPoint(x: tipX, y: tipY))
             cone.close()
             cone.fill()
+            NSColor(calibratedRed: 0.60, green: 0.07, blue: 0.09, alpha: 0.85).setStroke()
+            cone.lineWidth = 1.3
+            cone.stroke()
             NSColor.white.setFill()
-            NSBezierPath(roundedRect: NSRect(x: headCenterX - 16, y: headTopY - 2, width: 32, height: 6), xRadius: 3, yRadius: 3).fill()
-            NSBezierPath(ovalIn: NSRect(x: tipX - 4, y: tipY - 4, width: 8, height: 8)).fill()
+            NSBezierPath(roundedRect: NSRect(x: headCenterX - 17, y: headTopY - 2, width: 34, height: 8), xRadius: 4, yRadius: 4).fill()
+            NSBezierPath(ovalIn: NSRect(x: tipX - 6, y: tipY - 6, width: 12, height: 12)).fill()
         case .reindeerHeadband:
             NSColor(calibratedRed: 0.52, green: 0.28, blue: 0.12, alpha: 1.0).setStroke()
             let band = NSBezierPath()
