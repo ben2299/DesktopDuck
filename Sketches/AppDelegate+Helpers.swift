@@ -36,6 +36,19 @@ extension AppDelegate {
         scheduleBubbleHide(after: 7.0)
     }
 
+    func startScheduledSketch() {
+        let allSketches = ["romance", "lightsaber", "yoda", "laptop", "leafpile",
+                           "lemonade", "footprints", "shield", "snowduck", "snowballchase", "ufo"]
+        let now = Date()
+        let available = allSketches.filter { name in
+            guard let last = lastSketchRunAt[name] else { return true }
+            return now.timeIntervalSince(last) >= sketchCooldown
+        }
+        guard let chosen = available.randomElement() else { return }
+        lastSketchRunAt[chosen] = now
+        runDemoSketch(named: chosen)
+    }
+
     func runDemoSketch(named name: String) {
         switch name.lowercased() {
         case "ufo":               startUfoSketch()
