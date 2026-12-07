@@ -37,6 +37,19 @@ extension AppDelegate {
     }
 
     func startScheduledSketch() {
+        guard romancePhase == .none,
+              lightsaberPhase == .none,
+              yodaPhase == .none,
+              laptopPhase == .none,
+              leafPilePhase == .none,
+              trailPhase == .none,
+              lemonadePhase == .none,
+              shieldPhase == .none,
+              ufoPhase == .none,
+              snowDuckPhase == .none,
+              snowballChasePhase == .none,
+              !duckView.isDragging,
+              duckView.speechText == nil else { return }
         let allSketches = ["romance", "lightsaber", "yoda", "laptop", "leafpile",
                            "lemonade", "footprints", "shield", "snowduck", "snowballchase", "ufo"]
         let now = Date()
