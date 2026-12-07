@@ -135,7 +135,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          ISSUE_NUMBER=$(echo "${{ github.head_ref }}" | grep -oE '[0-9]+$')
+          ISSUE_NUMBER=$(echo "${{ github.head_ref }}" | grep -oE '[0-9]+$' || true)
           if [ -z "$ISSUE_NUMBER" ]; then
             echo "No issue number found in branch name, skipping"
             exit 0
