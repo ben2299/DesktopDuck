@@ -54,6 +54,8 @@ class DuckView: NSView {
     var leafParticles: [LeafParticle] = []
     var strayLeaves: [LeafParticle] = []
     var leafPileHidingProgress: CGFloat = 0
+    var leafPileDispersal: CGFloat = 0
+    var leafOnHeadProgress: CGFloat = 0
 
     // Snow duck sketch visual state
     var showHut: Bool = false
@@ -274,6 +276,10 @@ class DuckView: NSView {
             drawStrayLeaves(centerX: maleOffsetX + 50, baseY: 14)
         }
 
+        if leafOnHeadProgress > 0 {
+            drawLeafOnHead(offsetX: maleOffsetX, facingRight: facingRight)
+        }
+
         if isTypingLaptop {
             drawLaptop(duckOffsetX: maleOffsetX, facingRight: facingRight, tick: typingTick)
         }
@@ -375,56 +381,95 @@ class DuckView: NSView {
         }
     }
 
+    private func drawPileDome(centerX: CGFloat, halfW: CGFloat, topY: CGFloat, baseY: CGFloat, color: NSColor) {
+        let dome = NSBezierPath()
+        dome.move(to: NSPoint(x: centerX - halfW, y: baseY))
+        dome.curve(
+            to: NSPoint(x: centerX + halfW, y: baseY),
+            controlPoint1: NSPoint(x: centerX - halfW * 0.33, y: topY),
+            controlPoint2: NSPoint(x: centerX + halfW * 0.33, y: topY)
+        )
+        dome.close()
+        color.setFill()
+        dome.fill()
+    }
+
     private func drawFrontLeaves(centerX: CGFloat, baseY: CGFloat) {
-        let moundColors = [
-            NSColor(calibratedRed: 0.86, green: 0.35, blue: 0.08, alpha: 0.98),
-            NSColor(calibratedRed: 0.94, green: 0.63, blue: 0.11, alpha: 0.98),
-            NSColor(calibratedRed: 0.70, green: 0.23, blue: 0.07, alpha: 0.98)
+        let moundPalette = [
+            NSColor(calibratedRed: 0.82, green: 0.31, blue: 0.07, alpha: 1.0),
+            NSColor(calibratedRed: 0.91, green: 0.58, blue: 0.09, alpha: 1.0),
+            NSColor(calibratedRed: 0.67, green: 0.21, blue: 0.06, alpha: 1.0),
+            NSColor(calibratedRed: 0.76, green: 0.40, blue: 0.08, alpha: 1.0),
+            NSColor(calibratedRed: 0.95, green: 0.68, blue: 0.11, alpha: 1.0)
         ]
 
         let hp = leafPileHidingProgress
+        let disp = leafPileDispersal
+        let shrink: CGFloat = 1.0 - disp * 0.38
+        let rustleOff: CGFloat = sin(CGFloat(leafRustleTick % 120) * 0.38) * hp * 2.5
+
         if hp > 0 {
-            // Solid pile fill — covers duck body/feet, leaves head visible above
-            let pileHalfW: CGFloat = 50 + hp * 16
-            let pileTopY: CGFloat = baseY + 8 + hp * 29
+            let pileHalfW: CGFloat = (46 + hp * 22) * shrink
+            let pileTopY: CGFloat = baseY + hp * 62.0 * (1.0 - disp * 0.28)
 
-            let shadow = NSBezierPath()
-            shadow.move(to: NSPoint(x: centerX - pileHalfW - 5, y: baseY - 3))
-            shadow.curve(
-                to: NSPoint(x: centerX + pileHalfW + 5, y: baseY - 3),
-                controlPoint1: NSPoint(x: centerX - pileHalfW * 0.3, y: pileTopY - 5),
-                controlPoint2: NSPoint(x: centerX + pileHalfW * 0.3, y: pileTopY - 5)
-            )
-            shadow.close()
-            NSColor(calibratedRed: 0.48, green: 0.14, blue: 0.04, alpha: hp * 0.80).setFill()
-            shadow.fill()
+            // Ground shadow ellipse
+            let shadowHW = pileHalfW + 9
+            let shadowPath = NSBezierPath(ovalIn: NSRect(
+                x: centerX - shadowHW, y: baseY - 10,
+                width: shadowHW * 2, height: 18
+            ))
+            NSColor(calibratedRed: 0.26, green: 0.07, blue: 0.02, alpha: hp * 0.52).setFill()
+            shadowPath.fill()
 
-            let pile = NSBezierPath()
-            pile.move(to: NSPoint(x: centerX - pileHalfW, y: baseY - 2))
-            pile.curve(
-                to: NSPoint(x: centerX + pileHalfW, y: baseY - 2),
-                controlPoint1: NSPoint(x: centerX - pileHalfW * 0.36, y: pileTopY),
-                controlPoint2: NSPoint(x: centerX + pileHalfW * 0.36, y: pileTopY)
+            // Back dome (slightly larger, darker)
+            drawPileDome(
+                centerX: centerX,
+                halfW: pileHalfW + 3,
+                topY: pileTopY + 5 + rustleOff,
+                baseY: baseY - 5,
+                color: NSColor(calibratedRed: 0.50, green: 0.15, blue: 0.04, alpha: hp * 0.95)
             )
-            pile.close()
-            NSColor(calibratedRed: 0.72, green: 0.25, blue: 0.07, alpha: hp * 0.92).setFill()
-            pile.fill()
+
+            // Main dome
+            drawPileDome(
+                centerX: centerX,
+                halfW: pileHalfW,
+                topY: pileTopY + rustleOff,
+                baseY: baseY - 3,
+                color: NSColor(calibratedRed: 0.72, green: 0.24, blue: 0.06, alpha: hp * 0.95)
+            )
+
+            // Upper highlight dome (lighter, narrower)
+            drawPileDome(
+                centerX: centerX,
+                halfW: pileHalfW * 0.58,
+                topY: pileTopY - 7 + rustleOff,
+                baseY: baseY + hp * 34,
+                color: NSColor(calibratedRed: 0.90, green: 0.54, blue: 0.11, alpha: hp * 0.48)
+            )
         }
 
-        // Surface mound leaves — more and taller when hiding
-        let surfaceCount = 9 + Int(hp * 8)
+        // Dense surface leaves spanning the full pile width
+        let surfaceHalfW: CGFloat = (40 + hp * 24) * shrink
+        let surfacePeak: CGFloat = 3.0 + hp * 56.0 * (1.0 - disp * 0.30)
+        let surfaceCount = 11 + Int(hp * 10 + 0.5)
         let halfCount = CGFloat(surfaceCount - 1) / 2.0
+
         for idx in 0..<surfaceCount {
             let f = CGFloat(idx) - halfCount
-            let xSpacing: CGFloat = 7.5
-            let xOff = f * xSpacing
-            let yOff = 4.0 + (1.0 - abs(f) / (halfCount + 0.1)) * (6.0 + hp * 24.0)
+            let t = f / (halfCount + 0.1)
+            let xOff = t * surfaceHalfW
+            let yOff = baseY + 2.0 + (1.0 - t * t) * surfacePeak
+                + (idx % 2 == 0 ? rustleOff : -rustleOff * 0.6)
+            let w: CGFloat = max(10, 15 + hp * 3 - disp * 3)
+            let h: CGFloat = max(6, 9 + hp * 2 - disp * 2)
+            let angle = t * 50.0 + CGFloat(leafRustleTick % 24) * 0.4 * (1.0 - abs(t))
             drawLeaf(
-                center: NSPoint(x: centerX + xOff, y: baseY + yOff),
-                width: 17 + hp * 2,
-                height: 10 + hp * 2,
-                angleDeg: f * 6.0,
-                color: moundColors[idx % moundColors.count]
+                center: NSPoint(x: centerX + xOff, y: yOff),
+                width: w,
+                height: h,
+                angleDeg: angle,
+                color: moundPalette[idx % moundPalette.count]
             )
         }
 
@@ -437,6 +482,24 @@ class DuckView: NSView {
                 color: p.color
             )
         }
+    }
+
+    private func drawLeafOnHead(offsetX: CGFloat, facingRight: Bool) {
+        let headCenterX: CGFloat = offsetX + (facingRight ? 75 : 35)
+        let translateY: CGFloat = duckLiftY == 0 ? 0 : (duckLiftY - 8)
+        let headTopY: CGFloat = 76 + translateY
+        let progress = leafOnHeadProgress
+        let fallen: CGFloat = 1.0 - progress
+        let xDrift = fallen * (facingRight ? 10.0 : -10.0)
+        let yDrop = fallen * -18.0
+        let angle = fallen * 75.0 + 12.0
+        drawLeaf(
+            center: NSPoint(x: headCenterX + xDrift, y: headTopY + 9 + yDrop),
+            width: 14,
+            height: 8,
+            angleDeg: angle,
+            color: NSColor(calibratedRed: 0.86, green: 0.42, blue: 0.08, alpha: progress * 0.88 + 0.12)
+        )
     }
 
     private func drawStrayLeaves(centerX: CGFloat, baseY: CGFloat) {

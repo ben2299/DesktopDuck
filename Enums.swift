@@ -102,8 +102,10 @@ enum LeafPilePhase {
     case spotting       // Duck notices the leaf pile and perks up with excitement
     case jumping        // Duck runs up and leaps into the pile
     case scattering     // Impact disperses leaves; some fly out as strays outside the pile
-    case hiding         // Duck is beneath the leaves; only head is visible while pile settles
-    case emerging       // Duck pops back out and returns to normal
+    case hiding         // Duck fully submerged; pile rustles over the duck
+    case poppingUp      // Head emerges briefly above the pile surface
+    case divingBack     // Duck dives back under, scattering more leaves
+    case emerging       // Final enthusiastic jump out; leaf briefly sticks to head
 }
 
 enum LemonadeStandPhase {
