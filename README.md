@@ -29,7 +29,7 @@ The duck performs these sketches automatically every 7 minutes (70% chance each 
 | **UFO Abduction** | A UFO descends, locks on with a tractor beam, and whisks the duck away. It returns later, limping. |
 | **Shield Throw** | The duck winds up and hurls a Captain America–style shield directly at your screen. |
 | **Lemonade Stand** | The duck waddles up to a lemonade stand and asks if they have any grapes. They do not. |
-| **Leaf Pile Jump** | The duck spots an autumn leaf pile and leaps in with a joyful *Wheeeeeee!* |
+| **Leaf Pile Jump** | Duck spots a leaf pile, sprints over, and leaps in with *Ooooh… leaves!!* Leaves scatter on impact, some arcing away as strays. Duck hides beneath the pile with only its head peeking out ("Perfect hiding spot."), then bursts back out in a shower of flying leaves. |
 | **Muddy Footprint Trail** | The duck leaves a trail of muddy footprints across your desktop as it walks. |
 | **Romance** | A female duck walks in; your duck shows off and tries a pickup line. It goes either very well or very badly. |
 | **Lightsaber Duel** | Darth Vader strolls in with a red lightsaber. The duck ignites a blue one and duels back. |

@@ -99,9 +99,11 @@ enum FootprintTrailPhase {
 
 enum LeafPilePhase {
     case none
-    case leaping        // Duck hops up and shouts "Wheeeeeeeee!" into a pile of leaves
-    case rustling       // Duck lands and wiggles inside the autumn leaf pile
-    case exiting        // Duck steps out of the pile after leaf fun
+    case spotting       // Duck notices the leaf pile and perks up with excitement
+    case jumping        // Duck runs up and leaps into the pile
+    case scattering     // Impact disperses leaves; some fly out as strays outside the pile
+    case hiding         // Duck is beneath the leaves; only head is visible while pile settles
+    case emerging       // Duck pops back out and returns to normal
 }
 
 enum LemonadeStandPhase {

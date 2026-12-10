@@ -52,6 +52,8 @@ class DuckView: NSView {
     var showLeafPile = false
     var leafRustleTick = 0
     var leafParticles: [LeafParticle] = []
+    var strayLeaves: [LeafParticle] = []
+    var leafPileHidingProgress: CGFloat = 0
 
     // Snow duck sketch visual state
     var showHut: Bool = false
@@ -268,6 +270,10 @@ class DuckView: NSView {
             drawFrontLeaves(centerX: maleOffsetX + 50, baseY: 14)
         }
 
+        if showLeafPile && !strayLeaves.isEmpty {
+            drawStrayLeaves(centerX: maleOffsetX + 50, baseY: 14)
+        }
+
         if isTypingLaptop {
             drawLaptop(duckOffsetX: maleOffsetX, facingRight: facingRight, tick: typingTick)
         }
@@ -375,15 +381,49 @@ class DuckView: NSView {
             NSColor(calibratedRed: 0.94, green: 0.63, blue: 0.11, alpha: 0.98),
             NSColor(calibratedRed: 0.70, green: 0.23, blue: 0.07, alpha: 0.98)
         ]
-        for idx in 0..<9 {
-            let f = CGFloat(idx)
-            let xOff = (f - 4.0) * 7.5
-            let yOff = 4.0 + (1.0 - abs(f - 4.0) / 4.5) * 6.0
+
+        let hp = leafPileHidingProgress
+        if hp > 0 {
+            // Solid pile fill — covers duck body/feet, leaves head visible above
+            let pileHalfW: CGFloat = 50 + hp * 16
+            let pileTopY: CGFloat = baseY + 8 + hp * 29
+
+            let shadow = NSBezierPath()
+            shadow.move(to: NSPoint(x: centerX - pileHalfW - 5, y: baseY - 3))
+            shadow.curve(
+                to: NSPoint(x: centerX + pileHalfW + 5, y: baseY - 3),
+                controlPoint1: NSPoint(x: centerX - pileHalfW * 0.3, y: pileTopY - 5),
+                controlPoint2: NSPoint(x: centerX + pileHalfW * 0.3, y: pileTopY - 5)
+            )
+            shadow.close()
+            NSColor(calibratedRed: 0.48, green: 0.14, blue: 0.04, alpha: hp * 0.80).setFill()
+            shadow.fill()
+
+            let pile = NSBezierPath()
+            pile.move(to: NSPoint(x: centerX - pileHalfW, y: baseY - 2))
+            pile.curve(
+                to: NSPoint(x: centerX + pileHalfW, y: baseY - 2),
+                controlPoint1: NSPoint(x: centerX - pileHalfW * 0.36, y: pileTopY),
+                controlPoint2: NSPoint(x: centerX + pileHalfW * 0.36, y: pileTopY)
+            )
+            pile.close()
+            NSColor(calibratedRed: 0.72, green: 0.25, blue: 0.07, alpha: hp * 0.92).setFill()
+            pile.fill()
+        }
+
+        // Surface mound leaves — more and taller when hiding
+        let surfaceCount = 9 + Int(hp * 8)
+        let halfCount = CGFloat(surfaceCount - 1) / 2.0
+        for idx in 0..<surfaceCount {
+            let f = CGFloat(idx) - halfCount
+            let xSpacing: CGFloat = 7.5
+            let xOff = f * xSpacing
+            let yOff = 4.0 + (1.0 - abs(f) / (halfCount + 0.1)) * (6.0 + hp * 24.0)
             drawLeaf(
                 center: NSPoint(x: centerX + xOff, y: baseY + yOff),
-                width: 17,
-                height: 10,
-                angleDeg: (f - 4.0) * 6.0,
+                width: 17 + hp * 2,
+                height: 10 + hp * 2,
+                angleDeg: f * 6.0,
                 color: moundColors[idx % moundColors.count]
             )
         }
@@ -395,6 +435,18 @@ class DuckView: NSView {
                 height: p.height,
                 angleDeg: p.angleDeg,
                 color: p.color
+            )
+        }
+    }
+
+    private func drawStrayLeaves(centerX: CGFloat, baseY: CGFloat) {
+        for s in strayLeaves {
+            drawLeaf(
+                center: NSPoint(x: centerX + s.xOffset, y: baseY + s.yOffset),
+                width: s.width,
+                height: s.height,
+                angleDeg: s.angleDeg,
+                color: s.color
             )
         }
     }
