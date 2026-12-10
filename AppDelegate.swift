@@ -42,6 +42,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     // Leaf pile sketch state
     var leafPilePhase: LeafPilePhase = .none
     var leafPileTicks: Int = 0
+    var leafPilePeekCount: Int = 0
 
     // Lemonade stand sketch state
     var lemonadePhase: LemonadeStandPhase = .none

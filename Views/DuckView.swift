@@ -52,6 +52,8 @@ class DuckView: NSView {
     var showLeafPile = false
     var leafRustleTick = 0
     var leafParticles: [LeafParticle] = []
+    var duckHiddenInPile: Bool = false
+    var leafMoundDensity: CGFloat = 1.0
 
     // Snow duck sketch visual state
     var showHut: Bool = false
@@ -217,42 +219,44 @@ class DuckView: NSView {
             drawBigSnowball(centerX: snowballX, radius: snowballRadius, rollAngle: snowballRollAngle)
         }
 
-        NSGraphicsContext.saveGraphicsState()
-        let limpBobY: CGFloat = isLimping ? abs(sin(limpPhase)) * 3.0 : 0
-        if duckLiftY != 0 || duckSpinAngle != 0 || limpBobY != 0 {
-            let pivotX = maleOffsetX + 50
-            let pivotY = 42 + duckLiftY + limpBobY
-            let xform = NSAffineTransform()
-            xform.translateX(by: pivotX, yBy: pivotY)
-            xform.rotate(byDegrees: duckSpinAngle)
-            xform.translateX(by: -pivotX, yBy: -50)
-            xform.concat()
-        }
-        drawDuck(
-            offsetX: maleOffsetX,
-            facingRight: facingRight,
-            step: step,
-            bodyColor: (isExhausted || isLimping)
-                ? duckColour.exhaustedColor
-                : duckColour.normalColor,
-            isFemale: false,
-            hat: currentHat,
-            droopyEyes: isExhausted || isCrying || isLimping
-        )
-        if isHoldingShield {
-            drawStarShield(
-                center: NSPoint(x: maleOffsetX + (facingRight ? 74 : 26), y: 42),
-                radius: 15,
-                rotationDeg: shieldAngle
+        if !duckHiddenInPile {
+            NSGraphicsContext.saveGraphicsState()
+            let limpBobY: CGFloat = isLimping ? abs(sin(limpPhase)) * 3.0 : 0
+            if duckLiftY != 0 || duckSpinAngle != 0 || limpBobY != 0 {
+                let pivotX = maleOffsetX + 50
+                let pivotY = 42 + duckLiftY + limpBobY
+                let xform = NSAffineTransform()
+                xform.translateX(by: pivotX, yBy: pivotY)
+                xform.rotate(byDegrees: duckSpinAngle)
+                xform.translateX(by: -pivotX, yBy: -50)
+                xform.concat()
+            }
+            drawDuck(
+                offsetX: maleOffsetX,
+                facingRight: facingRight,
+                step: step,
+                bodyColor: (isExhausted || isLimping)
+                    ? duckColour.exhaustedColor
+                    : duckColour.normalColor,
+                isFemale: false,
+                hat: currentHat,
+                droopyEyes: isExhausted || isCrying || isLimping
             )
+            if isHoldingShield {
+                drawStarShield(
+                    center: NSPoint(x: maleOffsetX + (facingRight ? 74 : 26), y: 42),
+                    radius: 15,
+                    rotationDeg: shieldAngle
+                )
+            }
+            if isCrying {
+                drawTears(offsetX: maleOffsetX, facingRight: facingRight, phase: tearPhase)
+            }
+            if showSnowmanFeatures {
+                drawSnowmanFeatures(offsetX: maleOffsetX, facingRight: facingRight)
+            }
+            NSGraphicsContext.restoreGraphicsState()
         }
-        if isCrying {
-            drawTears(offsetX: maleOffsetX, facingRight: facingRight, phase: tearPhase)
-        }
-        if showSnowmanFeatures {
-            drawSnowmanFeatures(offsetX: maleOffsetX, facingRight: facingRight)
-        }
-        NSGraphicsContext.restoreGraphicsState()
 
         if snowPileHeight > 0 {
             drawSnowPile(centerX: maleOffsetX + 50, height: snowPileHeight)
@@ -375,17 +379,29 @@ class DuckView: NSView {
             NSColor(calibratedRed: 0.94, green: 0.63, blue: 0.11, alpha: 0.98),
             NSColor(calibratedRed: 0.70, green: 0.23, blue: 0.07, alpha: 0.98)
         ]
-        for idx in 0..<9 {
-            let f = CGFloat(idx)
-            let xOff = (f - 4.0) * 7.5
-            let yOff = 4.0 + (1.0 - abs(f - 4.0) / 4.5) * 6.0
-            drawLeaf(
-                center: NSPoint(x: centerX + xOff, y: baseY + yOff),
-                width: 17,
-                height: 10,
-                angleDeg: (f - 4.0) * 6.0,
-                color: moundColors[idx % moundColors.count]
-            )
+        let density = max(0.0, min(1.0, leafMoundDensity))
+        if density > 0 {
+            NSGraphicsContext.saveGraphicsState()
+            if density < 1.0 {
+                let xform = NSAffineTransform()
+                xform.translateX(by: centerX, yBy: baseY)
+                xform.scaleX(by: density, yBy: density)
+                xform.translateX(by: -centerX, yBy: -baseY)
+                xform.concat()
+            }
+            for idx in 0..<9 {
+                let f = CGFloat(idx)
+                let xOff = (f - 4.0) * 7.5
+                let yOff = 4.0 + (1.0 - abs(f - 4.0) / 4.5) * 6.0
+                drawLeaf(
+                    center: NSPoint(x: centerX + xOff, y: baseY + yOff),
+                    width: 17,
+                    height: 10,
+                    angleDeg: (f - 4.0) * 6.0,
+                    color: moundColors[idx % moundColors.count]
+                )
+            }
+            NSGraphicsContext.restoreGraphicsState()
         }
 
         for p in leafParticles where p.isFront {
