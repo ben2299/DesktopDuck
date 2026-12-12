@@ -177,3 +177,15 @@ enum SnowballChasePhase {
     case returning            // Ducky walks back in with snow clinging to them
     case shakingOff           // Ducky shakes the snow off; animation ends
 }
+
+enum AutumnLeavesPhase {
+    case none
+    case appearing   // Leaf mound fades in on the desktop
+    case noticing    // Duck stops, turns toward the pile, and stares in wonder
+    case excited     // Duck bounces and wiggles with puppy-like excitement
+    case running     // Duck sprints toward the pile, accelerating
+    case jumping     // Duck leaps in a parabolic arc toward the pile centre
+    case submerging  // Duck lands inside the pile — leaves burst, duck vanishes
+    case submerged   // Duck completely hidden beneath the leaves for ~1–2 seconds
+    case fading      // Mound fades out before ending
+}

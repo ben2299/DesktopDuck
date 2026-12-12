@@ -37,6 +37,7 @@ The duck performs these sketches automatically every 7 minutes (70% chance each 
 | **Laptop Typing** | The duck produces a tiny laptop and silently types on it for about two minutes. |
 | **Snow Duck** | A snow hut slides in beside the duck, buries it in an avalanche, and the duck pops back up as a snowman. |
 | **Snowball Chase** | A giant snowball rolls in and chases the duck off-screen. The duck returns covered in snow. |
+| **Play in Autumn Leaves** | A big fluffy mound of autumn leaves appears on the desktop. The duck spots it, sprints over, and dives in headfirst — completely vanishing beneath the pile, then popping out for one more look. |
 
 ### Duck colours
 

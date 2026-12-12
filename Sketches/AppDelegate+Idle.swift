@@ -92,6 +92,7 @@ extension AppDelegate {
         cancelUfoIfNeeded()
         cancelSnowDuckIfNeeded()
         cancelSnowballChaseIfNeeded()
+        cancelAutumnLeavesIfNeeded()
     }
 
     func cancelRomanceIfNeeded() {
