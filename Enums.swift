@@ -181,6 +181,8 @@ enum SnowballChasePhase {
 enum AutumnLeavesPhase {
     case none
     case appearing   // Leaf mound fades in on the desktop
-    case showing     // Mound sits stationary (Stage 1 inspection hold)
+    case noticing    // Duck stops, turns toward the pile, and stares in wonder
+    case excited     // Duck bounces and wiggles with puppy-like excitement
+    case running     // Duck sprints toward the pile, accelerating
     case fading      // Mound fades out before ending
 }

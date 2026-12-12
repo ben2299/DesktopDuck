@@ -62,6 +62,10 @@ extension AppDelegate {
         autumnLeavesWindow?.orderOut(nil)
         autumnLeavesWindow = nil
         autumnLeavesView = nil
+        duckView.duckLiftY = 0
+        duckView.duckSpinAngle = 0
+        dx = CGFloat.random(in: -3.0 ... -1.5)
+        dy = CGFloat.random(in: -1.5 ... 1.5)
     }
 
     func updateAutumnLeavesSketch() {
@@ -76,15 +80,71 @@ extension AppDelegate {
             autumnLeavesView?.appearAlpha = progress
             autumnLeavesView?.needsDisplay = true
             if autumnLeavesTicks >= 15 {
-                autumnLeavesPhase = .showing
-                autumnLeavesTicks = 0
                 autumnLeavesView?.appearAlpha = 1.0
                 autumnLeavesView?.needsDisplay = true
+                autumnLeavesPhase = .noticing
+                autumnLeavesTicks = 0
+                dx = 0
+                dy = 0
+                if let pileFrame = autumnLeavesWindow?.frame {
+                    duckView.facingRight = pileFrame.midX > window.frame.midX
+                }
+                duckView.needsDisplay = true
             }
 
-        case .showing:
-            // Stage 1: pile sits on the desktop for inspection (~25 seconds)
-            if autumnLeavesTicks >= 310 {
+        case .noticing:
+            duckView.duckLiftY = sin(CGFloat(autumnLeavesTicks) * 0.4) * 2.5
+            duckView.needsDisplay = true
+            if autumnLeavesTicks >= 22 {
+                autumnLeavesPhase = .excited
+                autumnLeavesTicks = 0
+                duckView.duckLiftY = 0
+            }
+
+        case .excited:
+            duckView.duckLiftY = abs(sin(CGFloat(autumnLeavesTicks) * 0.65)) * 14.0
+            duckView.duckSpinAngle = sin(CGFloat(autumnLeavesTicks) * 1.2) * 12.0
+            if autumnLeavesTicks % 2 == 0 { duckView.step += 1 }
+            duckView.needsDisplay = true
+            if autumnLeavesTicks >= 28 {
+                autumnLeavesPhase = .running
+                autumnLeavesTicks = 0
+                duckView.duckLiftY = 0
+                duckView.duckSpinAngle = 0
+            }
+
+        case .running:
+            guard let pileFrame = autumnLeavesWindow?.frame else {
+                cancelAutumnLeavesIfNeeded()
+                return
+            }
+            let duckMidX = window.frame.midX
+            let pileMidX = pileFrame.midX
+            let dist = pileMidX - duckMidX
+            let direction: CGFloat = dist >= 0 ? 1.0 : -1.0
+            duckView.facingRight = direction > 0
+
+            if abs(dist) <= 40 {
+                duckView.duckLiftY = 0
+                duckView.step += 1
+                duckView.needsDisplay = true
+                autumnLeavesPhase = .fading
+                autumnLeavesTicks = 0
+                return
+            }
+
+            let speed = 2.0 + min(CGFloat(autumnLeavesTicks) / 55.0, 1.0) * 7.0
+            if let screen = NSScreen.main {
+                let bounds = screen.visibleFrame
+                var origin = window.frame.origin
+                origin.x = min(max(origin.x + direction * speed, bounds.minX + 10), bounds.maxX - 330)
+                window.setFrameOrigin(origin)
+            }
+            duckView.step += 1
+            duckView.duckLiftY = abs(sin(CGFloat(autumnLeavesTicks) * 1.2)) * 6.0
+            duckView.needsDisplay = true
+
+            if autumnLeavesTicks >= 100 {
                 autumnLeavesPhase = .fading
                 autumnLeavesTicks = 0
             }

@@ -145,6 +145,12 @@ extension AppDelegate {
 
         if autumnLeavesPhase != .none {
             updateAutumnLeavesSketch()
+            switch autumnLeavesPhase {
+            case .noticing, .excited, .running:
+                return
+            default:
+                break
+            }
         }
 
         checkIdleAndLobPaperBallIfNeeded()
