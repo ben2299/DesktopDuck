@@ -22,10 +22,10 @@ extension AppDelegate {
         let pileW: CGFloat = 320
         let pileH: CGFloat = 160
 
-        // Position the pile to the right of the duck; fall back left if too close to edge
-        var pileX = duckFrame.maxX + 10
+        // Position the pile with enough gap for a visible running approach before the jump
+        var pileX = duckFrame.maxX + 150
         if pileX + pileW > screen.visibleFrame.maxX - 10 {
-            pileX = duckFrame.minX - pileW - 10
+            pileX = duckFrame.minX - pileW - 150
         }
         pileX = max(screen.visibleFrame.minX + 10, pileX)
         let pileY = max(screen.visibleFrame.minY + 10, duckFrame.minY)
@@ -125,9 +125,10 @@ extension AppDelegate {
             let direction: CGFloat = dist >= 0 ? 1.0 : -1.0
             duckView.facingRight = direction > 0
 
-            if abs(dist) <= 40 {
+            let jumpTriggerDist = pileFrame.width / 2 + 60
+            if abs(dist) <= jumpTriggerDist {
                 autumnLeavesJumpOrigin = window.frame.origin
-                autumnLeavesJumpTarget = NSPoint(x: pileFrame.minX, y: pileFrame.minY)
+                autumnLeavesJumpTarget = NSPoint(x: pileFrame.midX - window.frame.width / 2, y: pileFrame.minY)
                 duckView.duckLiftY = 0
                 duckView.step += 1
                 duckView.needsDisplay = true
