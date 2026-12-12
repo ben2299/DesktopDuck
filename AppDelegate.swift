@@ -82,6 +82,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     var autumnLeavesTicks: Int = 0
     var autumnLeavesWindow: NSWindow?
     var autumnLeavesView: AutumnLeafPileView?
+    var autumnLeavesJumpOrigin: NSPoint = .zero
+    var autumnLeavesJumpTarget: NSPoint = .zero
 
     // Mouse idle & paper ball wake-up state
     var lastMouseActivity: Date = Date()

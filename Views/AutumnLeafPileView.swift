@@ -2,6 +2,28 @@ import Cocoa
 
 class AutumnLeafPileView: NSView {
     var appearAlpha: CGFloat = 1.0
+    var burstParticles: [LeafParticle] = []
+    var pileSquish: CGFloat = 0.0
+
+    func triggerImpactBurst() {
+        let p = AutumnLeafPileView.palette
+        burstParticles = (0..<22).map { i in
+            let spreadAngle = CGFloat(i) / 22.0 * .pi * 2.0
+            let speed = CGFloat.random(in: 5.0...14.0)
+            return LeafParticle(
+                xOffset: CGFloat.random(in: -18...18),
+                yOffset: CGFloat.random(in: 12...28),
+                vx: cos(spreadAngle) * speed,
+                vy: abs(sin(spreadAngle)) * speed + CGFloat.random(in: 3.0...8.0),
+                angleDeg: CGFloat.random(in: 0...360),
+                angularVel: CGFloat.random(in: -18...18),
+                width: CGFloat.random(in: 10...20),
+                height: CGFloat.random(in: 6...11),
+                color: p[i % p.count],
+                isFront: false
+            )
+        }
+    }
 
     private static let palette: [NSColor] = [
         NSColor(calibratedRed: 0.86, green: 0.35, blue: 0.08, alpha: 1.0),
@@ -19,7 +41,17 @@ class AutumnLeafPileView: NSView {
 
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current?.cgContext.setAlpha(appearAlpha)
-        drawMound(cx: bounds.width / 2, baseY: 12)
+        let cx = bounds.width / 2
+        let baseY: CGFloat = 12
+        drawMound(cx: cx, baseY: baseY)
+        for bp in burstParticles {
+            drawSingleLeaf(
+                center: NSPoint(x: cx + bp.xOffset, y: baseY + bp.yOffset),
+                w: bp.width, h: bp.height,
+                angleDeg: bp.angleDeg,
+                color: bp.color
+            )
+        }
         NSGraphicsContext.restoreGraphicsState()
     }
 
@@ -42,8 +74,8 @@ class AutumnLeafPileView: NSView {
 
     private func drawMound(cx: CGFloat, baseY: CGFloat) {
         let p = AutumnLeafPileView.palette
-        let mW: CGFloat = 195
-        let mH: CGFloat = 80
+        let mW: CGFloat = 195 * (1.0 + pileSquish * 0.15)
+        let mH: CGFloat = 80 * max(0.5, 1.0 - pileSquish * 0.30)
 
         // Ground shadow
         NSColor(calibratedRed: 0.20, green: 0.07, blue: 0.01, alpha: 0.20).setFill()

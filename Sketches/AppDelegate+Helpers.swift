@@ -146,7 +146,7 @@ extension AppDelegate {
         if autumnLeavesPhase != .none {
             updateAutumnLeavesSketch()
             switch autumnLeavesPhase {
-            case .noticing, .excited, .running:
+            case .noticing, .excited, .running, .jumping, .submerging, .submerged:
                 return
             default:
                 break

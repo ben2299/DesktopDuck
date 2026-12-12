@@ -64,6 +64,7 @@ extension AppDelegate {
         autumnLeavesView = nil
         duckView.duckLiftY = 0
         duckView.duckSpinAngle = 0
+        window.alphaValue = 1.0
         dx = CGFloat.random(in: -3.0 ... -1.5)
         dy = CGFloat.random(in: -1.5 ... 1.5)
     }
@@ -125,10 +126,12 @@ extension AppDelegate {
             duckView.facingRight = direction > 0
 
             if abs(dist) <= 40 {
+                autumnLeavesJumpOrigin = window.frame.origin
+                autumnLeavesJumpTarget = NSPoint(x: pileFrame.minX, y: pileFrame.minY)
                 duckView.duckLiftY = 0
                 duckView.step += 1
                 duckView.needsDisplay = true
-                autumnLeavesPhase = .fading
+                autumnLeavesPhase = .jumping
                 autumnLeavesTicks = 0
                 return
             }
@@ -145,6 +148,78 @@ extension AppDelegate {
             duckView.needsDisplay = true
 
             if autumnLeavesTicks >= 100 {
+                autumnLeavesPhase = .fading
+                autumnLeavesTicks = 0
+            }
+
+        case .jumping:
+            guard let pileFrame = autumnLeavesWindow?.frame else {
+                cancelAutumnLeavesIfNeeded()
+                return
+            }
+            let totalTicks: CGFloat = 18.0
+            let t = min(CGFloat(autumnLeavesTicks) / totalTicks, 1.0)
+            let startPt = autumnLeavesJumpOrigin
+            let targetPt = autumnLeavesJumpTarget
+            let arcX = startPt.x + (targetPt.x - startPt.x) * t
+            let arcYLinear = startPt.y + (targetPt.y - startPt.y) * t
+            let arcPeak: CGFloat = 55.0
+            let arcY = arcYLinear + arcPeak * sin(.pi * t)
+            window.setFrameOrigin(NSPoint(x: arcX, y: arcY))
+            duckView.duckLiftY = sin(.pi * t) * 18.0
+            let leanSign: CGFloat = duckView.facingRight ? 1.0 : -1.0
+            duckView.duckSpinAngle = leanSign * sin(.pi * t) * 22.0
+            duckView.step += 1
+            duckView.needsDisplay = true
+            if autumnLeavesTicks >= 18 {
+                window.setFrameOrigin(targetPt)
+                duckView.duckLiftY = 0
+                duckView.duckSpinAngle = 0
+                autumnLeavesView?.triggerImpactBurst()
+                autumnLeavesView?.pileSquish = 0.65
+                autumnLeavesView?.needsDisplay = true
+                window.alphaValue = 0.0
+                autumnLeavesPhase = .submerging
+                autumnLeavesTicks = 0
+            }
+            _ = pileFrame
+
+        case .submerging:
+            autumnLeavesView?.pileSquish = max(0.0, 0.65 - CGFloat(autumnLeavesTicks) * 0.075)
+            if let view = autumnLeavesView {
+                for idx in view.burstParticles.indices {
+                    view.burstParticles[idx].xOffset += view.burstParticles[idx].vx
+                    view.burstParticles[idx].yOffset += view.burstParticles[idx].vy
+                    view.burstParticles[idx].vy -= 0.9
+                    view.burstParticles[idx].vx *= 0.93
+                    view.burstParticles[idx].angleDeg += view.burstParticles[idx].angularVel
+                    if view.burstParticles[idx].yOffset < 2.0 {
+                        view.burstParticles[idx].yOffset = 2.0
+                        view.burstParticles[idx].vy = 0
+                        view.burstParticles[idx].vx = 0
+                    }
+                }
+                view.needsDisplay = true
+            }
+            if autumnLeavesTicks >= 10 {
+                autumnLeavesView?.pileSquish = 0.0
+                autumnLeavesPhase = .submerged
+                autumnLeavesTicks = 0
+            }
+
+        case .submerged:
+            if let view = autumnLeavesView {
+                for idx in view.burstParticles.indices {
+                    if view.burstParticles[idx].yOffset > 2.0 {
+                        view.burstParticles[idx].xOffset += view.burstParticles[idx].vx * 0.4
+                        view.burstParticles[idx].yOffset = max(2.0, view.burstParticles[idx].yOffset + view.burstParticles[idx].vy)
+                        view.burstParticles[idx].vy = max(-0.8, view.burstParticles[idx].vy - 0.3)
+                        view.burstParticles[idx].angleDeg += view.burstParticles[idx].angularVel * 0.4
+                    }
+                }
+                view.needsDisplay = true
+            }
+            if autumnLeavesTicks >= 35 {
                 autumnLeavesPhase = .fading
                 autumnLeavesTicks = 0
             }
