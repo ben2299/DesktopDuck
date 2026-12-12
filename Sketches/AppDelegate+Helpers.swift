@@ -48,10 +48,12 @@ extension AppDelegate {
               ufoPhase == .none,
               snowDuckPhase == .none,
               snowballChasePhase == .none,
+              autumnLeavesPhase == .none,
               !duckView.isDragging,
               duckView.speechText == nil else { return }
         let allSketches = ["romance", "lightsaber", "yoda", "laptop", "leafpile",
-                           "lemonade", "footprints", "shield", "snowduck", "snowballchase", "ufo"]
+                           "lemonade", "footprints", "shield", "snowduck", "snowballchase", "ufo",
+                           "autumnleaves"]
         let now = Date()
         let available = allSketches.filter { name in
             guard let last = lastSketchRunAt[name] else { return true }
@@ -75,6 +77,7 @@ extension AppDelegate {
         case "footprints":        startFootprintTrailSketch()
         case "snowduck":          startSnowDuckSketch()
         case "snowballchase":     startSnowballChaseSketch()
+        case "autumnleaves":      startAutumnLeavesSketch()
         default:                  break
         }
     }
@@ -138,6 +141,10 @@ extension AppDelegate {
         if snowballChasePhase != .none {
             updateSnowballChaseSketch()
             return
+        }
+
+        if autumnLeavesPhase != .none {
+            updateAutumnLeavesSketch()
         }
 
         checkIdleAndLobPaperBallIfNeeded()

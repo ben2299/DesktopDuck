@@ -13,6 +13,7 @@ extension AppDelegate {
               ufoPhase == .none,
               snowDuckPhase == .none,
               snowballChasePhase == .none,
+              autumnLeavesPhase == .none,
               !duckView.isDragging else { return }
 
         trailPhase = .walkingTrail

@@ -177,3 +177,10 @@ enum SnowballChasePhase {
     case returning            // Ducky walks back in with snow clinging to them
     case shakingOff           // Ducky shakes the snow off; animation ends
 }
+
+enum AutumnLeavesPhase {
+    case none
+    case appearing   // Leaf mound fades in on the desktop
+    case showing     // Mound sits stationary (Stage 1 inspection hold)
+    case fading      // Mound fades out before ending
+}

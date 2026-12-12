@@ -77,6 +77,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     var snowballChaseTicks: Int = 0
     var savedLocationBeforeSnowball: NSPoint = .zero
 
+    // Autumn leaves sketch state
+    var autumnLeavesPhase: AutumnLeavesPhase = .none
+    var autumnLeavesTicks: Int = 0
+    var autumnLeavesWindow: NSWindow?
+    var autumnLeavesView: AutumnLeafPileView?
+
     // Mouse idle & paper ball wake-up state
     var lastMouseActivity: Date = Date()
     var lastPaperBallTime: Date = .distantPast
@@ -241,6 +247,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         sketchesMenu.addItem(NSMenuItem(title: "Laptop Typing", action: #selector(runLaptopSketch), keyEquivalent: ""))
         sketchesMenu.addItem(NSMenuItem(title: "Snow Duck", action: #selector(runSnowDuckSketch), keyEquivalent: ""))
         sketchesMenu.addItem(NSMenuItem(title: "Snowball Chase", action: #selector(runSnowballChaseSketch), keyEquivalent: ""))
+        sketchesMenu.addItem(NSMenuItem(title: "🍂 Play in Autumn Leaves", action: #selector(runAutumnLeavesSketch), keyEquivalent: ""))
 
         let sketchesItem = NSMenuItem(title: "Sketches", action: nil, keyEquivalent: "")
         sketchesItem.submenu = sketchesMenu
@@ -316,6 +323,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         startSnowballChaseSketch()
     }
 
+    @objc func runAutumnLeavesSketch() {
+        prepareForManualSketch()
+        startAutumnLeavesSketch()
+    }
+
     @objc func selectDuckColour(_ sender: NSMenuItem) {
         guard let colour = sender.representedObject as? DuckColour else { return }
         duckView.duckColour = colour
@@ -332,6 +344,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         dismissLemonadeWindow()
         dismissShieldWindow()
         dismissUfoWindow()
+        autumnLeavesWindow?.orderOut(nil)
         NSApplication.shared.terminate(nil)
     }
 
